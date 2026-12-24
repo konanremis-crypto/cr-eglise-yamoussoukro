@@ -5,6 +5,7 @@
   const CFG = /*FIREBASE*/null/*FIN*/;
   const VERSION = '/*VERSION*/';
   const ADMIN = { mail: '/*ADMIN_MAIL*/', nom: '/*ADMIN_NOM*/' };
+  const SOURCE = window.CR_SOURCE || ''; /* ouvert depuis LWS : la dernière version est lue sur GitHub */
   const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
   const RC = { lecteur: 'Lecteur', missionnaire: 'Missionnaire', responsable: 'Responsable' };
   const $ = id => document.getElementById(id);
@@ -47,7 +48,7 @@
   }, true);
 
   /* ---------- Installer l'application sur l'appareil ---------- */
-  let bip = null; const installee = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let bip = window.__bip || null; const installee = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ua = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), AND = /Android/i.test(ua), INTEGRE = /FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(ua);
   const bi = document.createElement('div'); bi.className = 'inst'; box.after(bi);
   const guide = () => {
@@ -278,7 +279,7 @@
   async function verifier() {
     if (enCours || navigator.onLine === false) return; enCours = true;
     try {
-      if (!nouvelle) { const v = (await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json()).version; if (v && v !== VERSION && (await (await fetch(location.pathname, { cache: 'reload' })).text()).includes(`VERSION = '${v}'`)) nouvelle = v; }
+      if (!nouvelle) { const v = (await (await fetch(SOURCE + 'version.json?' + Date.now(), { cache: 'no-store' })).json()).version; if (v && v !== VERSION && (await (await fetch(SOURCE || location.pathname, { cache: 'reload' })).text()).includes(`VERSION = '${v}'`)) nouvelle = v; }
       if (nouvelle) { let deja = ''; try { deja = sessionStorage.getItem('cr-eglise-essai'); } catch { /* stockage fermé */ } if (calme() && deja !== nouvelle) { try { sessionStorage.setItem('cr-eglise-essai', nouvelle); } catch { /* stockage fermé */ } recharger(); } else bandeau(); }
     } catch { /* réseau absent : on réessaiera */ } enCours = false;
   }

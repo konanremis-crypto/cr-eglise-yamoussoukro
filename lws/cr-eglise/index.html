@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>CR Église de Yamoussoukro</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a1f4d">
+<style>html,body{margin:0;height:100%;background:#0a2258;color:#fff;font:17px/1.5 system-ui,sans-serif}div{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:20px}b{font-size:26px}button{min-height:50px;padding:0 24px;border:0;border-radius:12px;background:#f3c34e;color:#0b2550;font:700 17px system-ui,sans-serif}</style>
+</head>
+<body>
+<div><b>CR Église de Yamoussoukro</b><span id="m">Ouverture de l’application…</span></div>
+<script>
+/* Lanceur de CR Église de Yamoussoukro sur LWS. Ce fichier ne change jamais : il ouvre à chaque visite la dernière
+   version envoyée sur GitHub. La base Firebase est la même aux deux adresses : chaque saisie se voit partout en direct. */
+(function () {
+  var SITE = 'https://konanremis-crypto.github.io/cr-eglise-yamoussoukro/', SRC = [SITE, 'https://raw.githubusercontent.com/konanremis-crypto/cr-eglise-yamoussoukro/main/index.html'], CLE = 'cr-eglise-lanceur';
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; });
+  if (!location.pathname.endsWith('/')) return location.replace(location.pathname.replace(/[^/]*$/, '') + location.hash);
+  function bon(t) { return t && t.indexOf('CR Église') > 0 && t.indexOf('</html>') > 0; }
+  function lire(i) {
+    if (i >= SRC.length) return Promise.reject(new Error('indisponible')); var c = new AbortController(), d = setTimeout(function () { c.abort(); }, 12000);
+    return fetch(SRC[i], { cache: 'no-cache', signal: c.signal }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) { clearTimeout(d); if (!bon(t)) throw new Error('incomplet'); return t; }).catch(function () { clearTimeout(d); return lire(i + 1); });
+  }
+  function ouvrir(t) {
+    t = t.replace('<head>', '<head><script>window.CR_SOURCE=' + JSON.stringify(SITE) + '<\/script>').replace(/(src|href)="(logo\.jpg|icone-)/g, '$1="' + SITE + '$2');
+    document.open(); document.write(t); document.close();
+  }
+  var garde = null; try { garde = localStorage.getItem(CLE); } catch (e) { /* stockage fermé */ }
+  (navigator.onLine === false && bon(garde) ? Promise.resolve(garde) : lire(0).then(function (t) { try { localStorage.setItem(CLE, t); } catch (e) { /* stockage plein */ } return t; }, function (e) { if (bon(garde)) return garde; throw e; })).then(ouvrir).catch(function () {
+    document.getElementById('m').textContent = 'Pas de connexion Internet. Vérifiez le réseau, puis réessayez.'; var b = document.createElement('button'); b.textContent = 'Réessayer'; b.onclick = function () { location.reload(); }; document.querySelector('div').appendChild(b);
+  });
+})();
+</script>
+</body></html>
