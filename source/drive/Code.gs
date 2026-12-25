@@ -123,7 +123,7 @@ function liste_(nom, titre, expl, tete, larg, lignes, o) {
 
 /* ---------- Le classeur ---------- */
 var GRP_ = { zones: 'Zones spirituelles', axes: 'Axes', deps: 'Départements', ecoles: 'Écoles' };
-var PART_ = { veillees: 'Veillées', enseignements: 'Enseignements', sieges: 'Sièges de prière', croisades: 'Croisade de prière', reveil: 'Prière de Réveil', evangelisations: 'Évangélisations', cultes: 'Cultes d’ensemble', dirigeants: 'Réunions des dirigeants', autres: 'Autres rencontres' };
+var PART_ = { veillees: 'Veillées', enseignements: 'Enseignements', sieges: 'Sièges de prière', croisades: 'Croisade de prière', reveil: 'Prière de Réveil', evangelisations: 'Évangélisation au CCK', cultes: 'Cultes d’ensemble', dirigeants: 'Réunions des dirigeants', autres: 'Autres rencontres' };
 var ACT_ = { salN: 'Évangélisations en salle', salI: 'Total invités', salE: 'Engagés en salle', actN: 'Autres actions', actC: 'Total contactés', actE: 'Engagés autres actions', rep: 'Repentances détaillées', int: 'Intégrés', bap: 'Baptêmes', bri: 'Brisements de liens', dot: 'Dots', mar: 'Mariages célébrés', nai: 'Naissances', dec: 'Décès' }, JT_ = { j40: '40JC', j29: '29 à 39JC', j22: '22 à 28JC', j15: '15 à 21JC', j08: '08 à 14JC', j04: '04 à 07JC', j01: '01 à 03JC' }, FI_ = { dim: 'Dîmes', fe: 'FE', fmi: 'FMI', fg: 'FG', fmn: 'FMN', rtvc: 'RTVC', fj: 'FJ' }, CRK_ = ['LB', 'LC', 'RDQD', 'PS', 'PG', 'RS', 'Jeûne'];
 
 function classeur(D, maintenant, quand) {
@@ -165,8 +165,8 @@ function classeur(D, maintenant, quand) {
 
   /* --- Réunions par mois --- */
   var g = {}; viv.forEach(function (a) { var k = a.mois + '|' + a.part, x = g[k] = g[k] || { mo: a.mois, p: a.part, n: 0, pr: [], inv: [], eng: [] }; x.n++; x.pr.push(a.presents); x.inv.push(a.inv); x.eng.push(a.eng); });
-  var OP = K(PART_), lG = K(g).map(function (k) { return g[k]; }).sort(function (a, b) { return a.mo < b.mo ? 1 : a.mo > b.mo ? -1 : OP.indexOf(a.p) - OP.indexOf(b.p); }).map(function (x) { var pr = x.pr.filter(function (v) { return v != null; }); return [c_(lm_(x.mo)), c_(x.mo.slice(0, 4)), c_(PART_[x.p] || x.p, 'tb'), nb(x.n), { v: pr.length ? Math.round(som_(pr) / pr.length) : null, s: 'n' }, nb(pr.length ? Math.max.apply(null, pr) : null), nb(som_(x.inv)), nb(som_(x.eng))]; });
-  var fG = liste_('Réunions par mois', 'Réunions par mois et par rubrique', 'Les présents ne sont pas additionnés d’une réunion à l’autre, car ce sont souvent les mêmes personnes : on donne la moyenne et le plus fort.', ['Mois', 'Année', 'Rubrique', 'Comptages', 'Présents en moyenne', 'Plus forte présence', 'Invités', 'Engagés'], [18, 9, 28, 12, 14, 14, 11, 11], lG, { figeC: 1, coul: '5A2EA6', hTete: 44 });
+  var OP = K(PART_), lG = K(g).map(function (k) { return g[k]; }).sort(function (a, b) { return a.mo < b.mo ? 1 : a.mo > b.mo ? -1 : OP.indexOf(a.p) - OP.indexOf(b.p); }).map(function (x) { var pr = x.pr.filter(function (v) { return v != null; }); return [c_(lm_(x.mo)), c_(x.mo.slice(0, 4)), c_(PART_[x.p] || x.p, 'tb'), nb(x.n), nb(som_(pr)), nb(pr.length ? Math.max.apply(null, pr) : null), nb(som_(x.inv)), nb(som_(x.eng))]; });
+  var fG = liste_('Réunions par mois', 'Réunions par mois et par rubrique', 'Total des présences : tous les comptages du mois additionnés. Une personne venue plusieurs fois est comptée à chaque fois.', ['Mois', 'Année', 'Rubrique', 'Comptages', 'Total des présences', 'Plus forte présence', 'Invités', 'Engagés'], [18, 9, 28, 12, 14, 14, 11, 11], lG, { figeC: 1, coul: '5A2EA6', hTete: 44 });
 
   /* --- CR trimestriel Bélier --- */
   var nomT = function (t) { return ['1er', '2e', '3e', '4e'][Math.floor(+t.slice(5) / 3)] + ' trimestre ' + t.slice(0, 4); }, plein = function (v) { return v && typeof v === 'object' ? K(v).some(function (k) { return plein(v[k]); }) : v != null && v !== ''; }, lu = function (o, p) { return p.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); };
