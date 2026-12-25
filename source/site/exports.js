@@ -37,7 +37,16 @@ const Exports = (() => {
       shading: o.fond ? { fill: o.fond, type: X.ShadingType.CLEAR, color: 'auto' } : undefined,
       children: txt(v).split('\n').map(l => new X.Paragraph({ alignment: o.centre ? X.AlignmentType.CENTER : X.AlignmentType.LEFT, children: [new X.TextRun({ text: l, bold: o.gras, size: o.taille })] }))
     });
+    /* page de garde du Word : les mêmes éléments que celle du PDF, sans les aplats */
+    const garde = b => {
+      const g = (t, size, o = {}, sp = {}) => new X.Paragraph({ alignment: X.AlignmentType.CENTER, spacing: { before: 0, after: 120, ...sp }, children: [new X.TextRun({ text: txt(t), size, color: '0A1F4D', ...o })] }), n = b.chif.length, l = Math.round(W / n);
+      return [...(im ? [new X.Paragraph({ alignment: X.AlignmentType.CENTER, spacing: { before: 700, after: 300 }, children: [new X.ImageRun({ data: im.b, transformation: { width: 150, height: 150 } })] })] : []), g(b.org, 26), new X.Paragraph({ alignment: X.AlignmentType.CENTER, spacing: { after: 900 }, border: { bottom: { style: X.BorderStyle.SINGLE, size: 18, color: 'D99A0B', space: 14 } }, children: [new X.TextRun({ text: txt(b.eglise).toUpperCase(), bold: true, size: 42, color: '0A1F4D' })] }),
+        g(b.titre, 30, { bold: true, color: 'A87400' }), g(b.nom, 68, { bold: true }), g(b.mois, 34, {}, { after: b.resp ? 300 : 900 }), ...(b.resp ? [g([b.resp, b.contact].filter(Boolean).join(', '), 28, { bold: true }, { after: 700 })] : []),
+        new X.Table({ width: { size: l * n, type: X.WidthType.DXA }, columnWidths: b.chif.map(() => l), rows: [new X.TableRow({ children: b.chif.map(([k, v], i) => new X.TableCell({ width: { size: l, type: X.WidthType.DXA }, margins: { top: 120, bottom: 120, left: 60, right: 60 }, shading: { fill: i === 1 ? 'F8E3A8' : 'EFF2FA', type: X.ShadingType.CLEAR, color: 'auto' }, children: [g(v.toLocaleString('fr-FR'), 40, { bold: true }, { after: 20 }), g(k, 19, {}, { after: 0 })] })) })] }),
+        g(b.date, 24, { bold: true }, { before: 900 }), g(b.conf, 18, { color: '55565C' })];
+    };
     const bloc = b => {
+      if (b.t === 'garde') return garde(b);
       if (b.t === 'entete') return entete(b);
       if (b.t === 'titre') return [new X.Paragraph({ alignment: X.AlignmentType.CENTER, spacing: { after: 160 }, children: [new X.TextRun({ text: txt(b.x), bold: true, size: 30, underline: {} })] })];
       if (b.t === 'h') return [new X.Paragraph({ keepNext: true, spacing: { before: 200, after: 90 }, children: [new X.TextRun({ text: txt(b.x), bold: true, size: 24 })] })];
@@ -46,15 +55,15 @@ const Exports = (() => {
       const n = b.tete.length, first = n > 4 ? Math.round(W * .2) : Math.floor(W / n), w = n > 1 ? Math.floor((W - first) / (n - 1)) : W;
       const ws = b.larg ? b.larg.map(x => Math.round(W * x / 100)) : b.tete.map((_, i) => i ? w : first), ts = n > 8 ? 16 : 20;
       return [new X.Table({ width: { size: ws.reduce((a, c) => a + c, 0), type: X.WidthType.DXA }, columnWidths: ws, rows: [
-        new X.TableRow({ tableHeader: true, cantSplit: true, children: b.tete.map((h, i) => cell(h, ws[i], { gras: true, fond: 'EFEBDD', centre: i > 0, taille: ts })) }),
-        ...b.lignes.map((r, k) => new X.TableRow({ cantSplit: true, children: r.map((v, i) => cell(v, ws[i], { centre: i > 0 && !b.gauche, taille: ts, gras: b.total && k === b.lignes.length - 1 })) }))
+        new X.TableRow({ tableHeader: true, cantSplit: true, children: b.tete.map((h, i) => cell(h, ws[i], { gras: true, fond: 'EFEBDD', centre: i > 0, taille: b.petit ? 17 : ts })) }),
+        ...b.lignes.map((r, k) => new X.TableRow({ cantSplit: true, children: r.map((v, i) => cell(v, ws[i], { centre: i > 0 && !b.gauche, taille: b.petit ? 17 : ts, gras: b.total && k === b.lignes.length - 1 || b.gras?.includes(k), fond: b.gras?.includes(k) ? 'F6F4EC' : undefined })) }))
       ] }), new X.Paragraph({ children: [new X.TextRun({ text: '', size: 8 })], spacing: { line: 120, lineRule: X.LineRuleType.EXACT } })];
     };
     const doc = new X.Document({
       styles: { default: { document: { run: { font: 'Calibri', size: 22 } } } },
-      sections: d.parties.filter(p => !p.garde).map(p => { const land = d.paysage || p.paysage; W = land ? 15000 : 10100; return {
+      sections: d.parties.map(p => { const land = p.paysage ?? d.paysage; W = land ? 15000 : 10100; return {
         properties: { page: { size: { width: 11906, height: 16838, ...(land ? { orientation: X.PageOrientation.LANDSCAPE } : {}) }, margin: { top: 700, bottom: 700, left: 900, right: 900 } } },
-        footers: { default: new X.Footer({ children: [new X.Paragraph({ alignment: X.AlignmentType.CENTER, children: [new X.TextRun({ children: ['Page ', X.PageNumber.CURRENT, ' sur ', X.PageNumber.TOTAL_PAGES], size: 18 })] })] }) },
+        footers: p.garde ? undefined : { default: new X.Footer({ children: [new X.Paragraph({ alignment: X.AlignmentType.CENTER, children: [new X.TextRun({ children: ['Page ', X.PageNumber.CURRENT, ' sur ', X.PageNumber.TOTAL_PAGES], size: 18 })] })] }) },
         children: p.blocs.flatMap(bloc)
       }; })
     });
@@ -78,7 +87,7 @@ const Exports = (() => {
 
   async function pdf(d) {
     for (const s of CDN.pdf) await load(s); const im = await logo(), debut = [], renvois = [];
-    const doc = new window.jspdf.jsPDF({ orientation: d.paysage || d.parties[0].paysage ? 'l' : 'p', unit: 'mm', format: 'a4', compress: true });
+    const doc = new window.jspdf.jsPDF({ orientation: d.parties[0].paysage ?? d.paysage ? 'l' : 'p', unit: 'mm', format: 'a4', compress: true });
     const M = 14; let W, H, y = M, o;
     const mesure = () => { W = doc.internal.pageSize.getWidth(); H = doc.internal.pageSize.getHeight(); }; mesure();
     const need = h => { if (y + h > H - 14) { doc.addPage('a4', o); y = M; } };
@@ -95,7 +104,7 @@ const Exports = (() => {
       if (b.note) { write(b.note, M, L, 9.5, 'italic', 4.6); y += 1; }
     };
     d.parties.forEach((p, i) => {
-      o = d.paysage || p.paysage ? 'l' : 'p'; if (i) { doc.addPage('a4', o); y = M; mesure(); } debut[i] = doc.getNumberOfPages(); if (d.parties[0].garde) doc.outline?.add(null, txt(p.nom), { pageNumber: debut[i] });
+      o = p.paysage ?? d.paysage ? 'l' : 'p'; if (i) { doc.addPage('a4', o); y = M; mesure(); } debut[i] = doc.getNumberOfPages(); if (d.parties[0].garde) doc.outline?.add(null, txt(p.nom), { pageNumber: debut[i] });
       for (const b of p.blocs) {
         if (b.t === 'garde') garde(doc, b, im);
         else if (b.t === 'entete') entete(b);
@@ -152,7 +161,7 @@ const Exports = (() => {
             c.border = Object.fromEntries(['top', 'left', 'bottom', 'right'].map(s => [s, { style: 'thin', color: { argb: 'FFA9A7A0' } }]));
             c.alignment = { wrapText: true, vertical: 'middle', horizontal: j === 1 || (b.gauche && i) ? 'left' : 'center' };
             if (!i) { c.font = { bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFEBDD' } }; }
-            else if (b.total && i === b.lignes.length) c.font = { bold: true };
+            else if (b.total && i === b.lignes.length || b.gras?.includes(i - 1)) c.font = { bold: true };
           });
         });
       }

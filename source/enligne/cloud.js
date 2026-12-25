@@ -28,7 +28,7 @@
   #guide{position:fixed;inset:0;z-index:80;background:#050f2bd9;display:grid;place-items:center;padding:16px}#guide[hidden]{display:none}#guide>div{background:var(--bg);color:var(--ink);border-radius:18px;padding:24px;max-width:440px;width:100%}#guide ol{padding-left:24px;font-size:18px;display:grid;gap:12px;margin:16px 0 22px}#guide .btn{width:100%;min-height:52px;font-size:17px}
   .etl{position:sticky;top:0;z-index:7;background:#f3c34e;color:#0b2550;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;text-align:center;font-weight:600}.etl[hidden]{display:none}.etl button{min-height:40px;border:0;border-radius:9px;background:#0a1f4d;color:#fff;font-weight:700;padding:0 16px}@media(max-width:899px){.etl{top:56px}}
   @media(max-width:760px),(orientation:portrait){.spi .lg{margin:auto}.spi .inst button{margin-top:10px;width:min(400px,100%)}.splash .art{height:calc(100svh - 236px)}.splash.cnx .art{height:24svh}.splash.cnx .spi .logo{display:none}}
-  body.lecteur :is([data-a=ajout],[data-a=supu],[data-a=ajoutp],[data-a=noter],[data-a=unseul],[data-a=okseance],[data-a=supprimer],[data-a=vider],[data-a=okmodif],[data-a=retirer],[data-a=remettre],[data-a=finir]){display:none}`;
+  body.lecteur :is([data-a=ajout],[data-a=rang],[data-a=okrang],[data-a=supu],[data-a=ajoutp],[data-a=noter],[data-a=unseul],[data-a=okseance],[data-a=supprimer],[data-a=vider],[data-a=okmodif],[data-a=retirer],[data-a=remettre],[data-a=finir]){display:none}`;
   document.head.append(css);
 
   /* ---------- Écran de connexion ---------- */
