@@ -132,11 +132,14 @@ function classeur(D, maintenant, quand) {
   var nb = function (v) { return { v: v == null ? null : v, s: 'n' }; }, jour = function (d) { return d && /^\d{4}-\d\d-\d\d$/.test(d) ? { v: serie_(d), s: 'date' } : c_(d || ''); };
   var ordre = function (a, b) { return (U[a].ordre == null ? 999 : U[a].ordre) - (U[b].ordre == null ? 999 : U[b].ordre) || U[a].nom.localeCompare(U[b].nom, 'fr', { numeric: true }); };
   var ents = K(U).filter(function (u) { return U[u].esp === 'belier' && GRP_[U[u].grp]; }).sort(function (a, b) { return OG.indexOf(U[a].grp) - OG.indexOf(U[b].grp) || ordre(a, b); });
-  /* mois : du premier mois d'effectifs au mois en cours */
+  /* mois : du premier au dernier mois d'effectifs */
   var prem = nowm; K(R).forEach(function (i) { var m = i.slice(0, 7); if (/^\d{4}-\d\d$/.test(m) && m < prem) prem = m; }); var mois = []; for (var m = prem; m <= nowm; m = addM_(m, 1)) mois.push(m); mois = mois.slice(-24);
-  /* mêmes règles que l'application : sans chiffre saisi, le dernier effectif connu est reconduit */
+  /* mêmes règles que l'application : sans chiffre saisi, le dernier effectif connu est reconduit, jamais après le dernier mois saisi */
   var ligne = function (u, m) { var e = U[u].esp, r = R[m + '_' + e]; return (r && r.a && r.a[u] && r.a[u].x) || {}; };
-  var fin = function (u, m) { for (var i = 0, x = m; i < 13; i++, x = addM_(x, -1)) { var r = ligne(u, x); if (r.effFin != null) return { n: r.effFin, rec: i > 0 }; if (r.effAvant != null) return { n: r.effAvant, rec: true }; } var s = ligne(u, addM_(m, 1)); return s.effAvant != null ? { n: s.effAvant, rec: false } : null; };
+  /* dernier mois vraiment saisi : au-delà, rien n'est reconduit */
+  var der = ''; K(R).forEach(function (i) { var m = i.slice(0, 7), a = R[i].a || {}; K(a).forEach(function (u) { var x = (a[u] && a[u].x) || {}; if (x.effFin != null && m > der) der = m; if (x.effAvant != null && addM_(m, -1) > der) der = addM_(m, -1); }); });
+  var fin = function (u, m) { if (m > der) return null; for (var i = 0, x = m; i < 13; i++, x = addM_(x, -1)) { var r = ligne(u, x); if (r.effFin != null) return { n: r.effFin, rec: i > 0 }; if (r.effAvant != null) return { n: r.effAvant, rec: true }; } var s = ligne(u, addM_(m, 1)); return s.effAvant != null ? { n: s.effAvant, rec: false } : null; };
+  if (der) mois = mois.filter(function (m) { return m <= der; });
   var ass = {}; ents.forEach(function (e) { ass[e] = K(U).filter(function (u) { return U[u].esp === 'a_' + e; }).sort(ordre); });
   var garde = function (u, m) { return !U[u].supprime || ligne(u, m).effFin != null; };
   var finE = function (e, m) { var l = ass[e].filter(function (u) { return garde(u, m); }).map(function (u) { return fin(u, m); }).filter(Boolean); if (l.length) return { n: som_(l.map(function (x) { return x.n; })), rec: l.every(function (x) { return x.rec; }) }; var s = R[addM_(m, 1) + '_a_' + e]; return s && s.z && s.z.effAvant != null ? { n: s.z.effAvant, rec: false } : null; };
