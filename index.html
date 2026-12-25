@@ -174,7 +174,7 @@ body{background:radial-gradient(1000px 460px at 85% -120px,light-dark(#f3c34e1c,
 (function () {
   'use strict';
   const CFG = {"apiKey":"AIzaSyBgnLhTsBJD1b-cYgwvwCksAtxe8wF9qYk","authDomain":"cr-eglise-yamoussoukro.firebaseapp.com","projectId":"cr-eglise-yamoussoukro","storageBucket":"cr-eglise-yamoussoukro.firebasestorage.app","messagingSenderId":"670719934741","appId":"1:670719934741:web:89cb3c270737cfef86291c"};
-  const VERSION = '89dd2b40afce';
+  const VERSION = '6f81cefd35df';
   const ADMIN = { mail: 'gbangbo.konan@hydragecinternational.com', nom: 'KONAN Gbangbo Rémis' };
   const SOURCE = window.CR_SOURCE || ''; /* ouvert depuis LWS : la dernière version est lue sur GitHub */
   const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
@@ -1101,7 +1101,7 @@ function docG() {
     if (ok('detail')) { const l = ligG(d, p, P); blocs.push({ t: 'h', x: `Détail par ${unG(d, p)}` }, tbl([unG(d, p).replace(/^./, x => x.toUpperCase()), ...cles.map(z => z[1].t)], [...l.map(i => [nomLG(d, i), ...cles.map(([, q]) => nbX(q, q.v(i, P)))]).filter(x => x.slice(1).some(y => y !== '')), [p === 'belier' && d === 'belier' ? 'Total sans les écoles' : 'Total', ...cles.map(([, q]) => nbX(q, totG(l.map(i => q.v(i, P)))))]], { total: true })); }
     return { nom: titG(d, p), blocs };
   });
-  return { fichier: `Bilan_${slug(perG(choixG().length === 1 ? choixG()[0] : 'eff').n)}`, paysage: true, parties };
+  return { fichier: `Bilan_Bélier_${slug(perG(choixG().length === 1 ? choixG()[0] : 'eff').n)}`, paysage: true, parties };
 }
 function msgG() {
   const ok = x => G().sec.includes(x);

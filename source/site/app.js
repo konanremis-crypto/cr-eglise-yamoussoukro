@@ -528,7 +528,7 @@ function docG() {
     if (ok('detail')) { const l = ligG(d, p, P); blocs.push({ t: 'h', x: `Détail par ${unG(d, p)}` }, tbl([unG(d, p).replace(/^./, x => x.toUpperCase()), ...cles.map(z => z[1].t)], [...l.map(i => [nomLG(d, i), ...cles.map(([, q]) => nbX(q, q.v(i, P)))]).filter(x => x.slice(1).some(y => y !== '')), [p === 'belier' && d === 'belier' ? 'Total sans les écoles' : 'Total', ...cles.map(([, q]) => nbX(q, totG(l.map(i => q.v(i, P)))))]], { total: true })); }
     return { nom: titG(d, p), blocs };
   });
-  return { fichier: `Bilan_${slug(perG(choixG().length === 1 ? choixG()[0] : 'eff').n)}`, paysage: true, parties };
+  return { fichier: `Bilan_Bélier_${slug(perG(choixG().length === 1 ? choixG()[0] : 'eff').n)}`, paysage: true, parties };
 }
 function msgG() {
   const ok = x => G().sec.includes(x);
