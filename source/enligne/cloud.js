@@ -221,8 +221,8 @@
     if (!uCor) uCor = fs.collection('seances').where('supprime', '==', true).limit(1000).onSnapshot(s => { vieilles = Object.fromEntries(s.docs.map(x => [x.id, x.data()])); redraw(); }, () => { uCor = null; });
     const l = jetes(), { head, btn, fil } = CR;
     return fil('Accueil', 'accueil') + head('Corbeille', 'Ce qui a été supprimé reste ici, avec ses données, tant qu’un responsable ne l’efface pas.', resp() && l.length ? btn('xvider', 'Vider la corbeille', '', 'dan') : '') +
-      (resp() ? '' : '<p class="note">Vous pouvez restaurer un élément. Seul un responsable peut le supprimer définitivement.</p>') +
-      (l.map(e => `<div class="row corb1"><span><b>${E(e.n)}</b><small>${E(e.d)}</small><small>${e.x.supLe ? `Supprimé le ${dateH(e.x.supLe)}${e.x.supPar ? ` par ${E(e.x.supPar)}` : ''}` : 'Date de suppression inconnue'}</small></span><div class="acts">${btn('xrest', 'Restaurer', `data-c="${e.c}" data-i="${E(e.i)}"${e.r ? ` data-r="${E(e.r)}"` : ''}`, 'pri')}${resp() ? btn('xdef', 'Supprimer définitivement', `data-c="${e.c}" data-i="${E(e.i)}"${e.r ? ` data-r="${E(e.r)}"` : ''}`, 'dan') : ''}</div></div>`).join('') || '<p class="empty">La corbeille est vide.</p>');
+      (resp() ? '' : '<p class="note">Vous pouvez restaurer un élément. Seul un responsable peut le supprimer définitivement.</p>') + (l.length > 3 ? CR.chq('Chercher dans la corbeille') : '') +
+      (l.map(e => `<div class="row corb1" ${CR.dq(e.n, e.d)}><span><b>${E(e.n)}</b><small>${E(e.d)}</small><small>${e.x.supLe ? `Supprimé le ${dateH(e.x.supLe)}${e.x.supPar ? ` par ${E(e.x.supPar)}` : ''}` : 'Date de suppression inconnue'}</small></span><div class="acts">${btn('xrest', 'Restaurer', `data-c="${e.c}" data-i="${E(e.i)}"${e.r ? ` data-r="${E(e.r)}"` : ''}`, 'pri')}${resp() ? btn('xdef', 'Supprimer définitivement', `data-c="${e.c}" data-i="${E(e.i)}"${e.r ? ` data-r="${E(e.r)}"` : ''}`, 'dan') : ''}</div></div>`).join('') || '<p class="empty">La corbeille est vide.</p>');
   }
   /* ce qu'une suppression définitive emporte : l'élément, ses effectifs, et pour une zone, un axe, un département ou une école, ses assemblées et ses CR */
   async function emporte(l) {
