@@ -14,8 +14,8 @@ const Exports = (() => {
   });
   const txt = v => v === null || v === undefined ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v).replace(/[\u202f\u00a0]/g, ' ');
 
-  /* logo de l'en-tête et de la page de garde ; sans lui, le document sort quand même */
-  let LOGO; const logo = () => LOGO ||= fetch(document.querySelector('img.logo').src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ({ b, u: 'data:image/jpeg;base64,' + btoa(Array.from(new Uint8Array(b), c => String.fromCharCode(c)).join('')) })).catch(() => { LOGO = null; return null; });
+  /* logo de l'en-tête et de la page de garde ; sans lui, le document sort quand même. Adresse toujours neuve : depuis l'adresse LWS, celle de l'image affichée est refusée */
+  let LOGO; const logo = () => LOGO ||= fetch(document.querySelector('img.logo').src.split('?')[0] + '?doc=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ({ b, u: 'data:image/jpeg;base64,' + btoa(Array.from(new Uint8Array(b), c => String.fromCharCode(c)).join('')) })).catch(() => { LOGO = null; return null; });
   const joint = (v, c) => c ? `${txt(v)}, ${txt(c)}` : txt(v), NUIT = [10, 31, 77], OR = [217, 154, 11];
 
   async function docx(d) {

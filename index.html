@@ -207,7 +207,7 @@ main:has(>.deux2) .vh,.deux2 .tile>*{position:relative;z-index:2}.deux2 .tile{is
 (function () {
   'use strict';
   const CFG = {"apiKey":"AIzaSyBgnLhTsBJD1b-cYgwvwCksAtxe8wF9qYk","authDomain":"cr-eglise-yamoussoukro.firebaseapp.com","projectId":"cr-eglise-yamoussoukro","storageBucket":"cr-eglise-yamoussoukro.firebasestorage.app","messagingSenderId":"670719934741","appId":"1:670719934741:web:89cb3c270737cfef86291c"};
-  const VERSION = '2f213bed12e9';
+  const VERSION = '30a737d79f39';
   const ADMIN = { mail: 'gbangbo.konan@hydragecinternational.com', nom: 'KONAN Gbangbo Rémis' };
   const SOURCE = window.CR_SOURCE || ''; /* ouvert depuis LWS : la dernière version est lue sur GitHub */
   const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
@@ -559,8 +559,8 @@ const Exports = (() => {
   });
   const txt = v => v === null || v === undefined ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v).replace(/[\u202f\u00a0]/g, ' ');
 
-  /* logo de l'en-tête et de la page de garde ; sans lui, le document sort quand même */
-  let LOGO; const logo = () => LOGO ||= fetch(document.querySelector('img.logo').src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ({ b, u: 'data:image/jpeg;base64,' + btoa(Array.from(new Uint8Array(b), c => String.fromCharCode(c)).join('')) })).catch(() => { LOGO = null; return null; });
+  /* logo de l'en-tête et de la page de garde ; sans lui, le document sort quand même. Adresse toujours neuve : depuis l'adresse LWS, celle de l'image affichée est refusée */
+  let LOGO; const logo = () => LOGO ||= fetch(document.querySelector('img.logo').src.split('?')[0] + '?doc=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ({ b, u: 'data:image/jpeg;base64,' + btoa(Array.from(new Uint8Array(b), c => String.fromCharCode(c)).join('')) })).catch(() => { LOGO = null; return null; });
   const joint = (v, c) => c ? `${txt(v)}, ${txt(c)}` : txt(v), NUIT = [10, 31, 77], OR = [217, 154, 11];
 
   async function docx(d) {
