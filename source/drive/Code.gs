@@ -133,7 +133,7 @@ function classeur(D, maintenant, quand) {
   var ordre = function (a, b) { return (U[a].ordre == null ? 999 : U[a].ordre) - (U[b].ordre == null ? 999 : U[b].ordre) || U[a].nom.localeCompare(U[b].nom, 'fr', { numeric: true }); };
   var ents = K(U).filter(function (u) { return U[u].esp === 'belier' && GRP_[U[u].grp]; }).sort(function (a, b) { return OG.indexOf(U[a].grp) - OG.indexOf(U[b].grp) || ordre(a, b); });
   /* mois : du premier au dernier mois d'effectifs */
-  var prem = nowm; K(R).forEach(function (i) { var m = i.slice(0, 7); if (/^\d{4}-\d\d$/.test(m) && m < prem) prem = m; }); var mois = []; for (var m = prem; m <= nowm; m = addM_(m, 1)) mois.push(m); mois = mois.slice(-24);
+  var prem = nowm; K(R).forEach(function (i) { var m = i.slice(0, 7); if (/^\d{4}-\d\d$/.test(m) && m < prem) prem = m; }); var mois = []; for (var m = prem; m <= nowm; m = addM_(m, 1)) mois.push(m); mois = mois.slice(-36);
   /* mêmes règles que l'application : sans chiffre saisi, le dernier effectif connu est reconduit, jamais après le dernier mois saisi */
   var ligne = function (u, m) { var e = U[u].esp, r = R[m + '_' + e]; return (r && r.a && r.a[u] && r.a[u].x) || {}; };
   /* dernier mois vraiment saisi : au-delà, rien n'est reconduit */
