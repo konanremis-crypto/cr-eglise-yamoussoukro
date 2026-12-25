@@ -198,7 +198,7 @@ main:has(>.deux2) .vh,.deux2 .tile>*{position:relative;z-index:2}.deux2 .tile{is
 (function () {
   'use strict';
   const CFG = {"apiKey":"AIzaSyBgnLhTsBJD1b-cYgwvwCksAtxe8wF9qYk","authDomain":"cr-eglise-yamoussoukro.firebaseapp.com","projectId":"cr-eglise-yamoussoukro","storageBucket":"cr-eglise-yamoussoukro.firebasestorage.app","messagingSenderId":"670719934741","appId":"1:670719934741:web:89cb3c270737cfef86291c"};
-  const VERSION = '1a9f4f478939';
+  const VERSION = '36d5b738f6f6';
   const ADMIN = { mail: 'gbangbo.konan@hydragecinternational.com', nom: 'KONAN Gbangbo Rémis' };
   const SOURCE = window.CR_SOURCE || ''; /* ouvert depuis LWS : la dernière version est lue sur GitHub */
   const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
@@ -652,7 +652,7 @@ const Exports = (() => {
 const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 const ESP = {
   eglise: { n: 'Église de Yamoussoukro', u: 'assemblée', U: 'Assemblée', tout: 'Toute l’église', c: '#1a43b8', i: '<svg viewBox="0 0 48 48"><path d="M24 4v12M19 9h10M24 16 10 27v15h28V27zM4 42h40M20 42V32h8v10"/></svg>' },
-  belier: { n: 'CR Bélier', u: 'localité', U: 'Localité', tout: 'Tout le Bélier', c: '#0b6e55', i: '<svg viewBox="0 0 48 48"><path d="M24 44S10 30 10 19a14 14 0 0 1 28 0c0 11-14 25-14 25z"/><circle cx="24" cy="19" r="5"/></svg>' }
+  belier: { n: 'CR trimestriel Bélier', u: 'localité', U: 'Localité', tout: 'Tout le Bélier', c: '#0b6e55', i: '<svg viewBox="0 0 48 48"><path d="M24 44S10 30 10 19a14 14 0 0 1 28 0c0 11-14 25-14 25z"/><circle cx="24" cy="19" r="5"/></svg>' }
 };
 /* CR Bélier : quatre groupes d'entités qui rendent compte */
 const GRP = {
@@ -926,7 +926,7 @@ const ents = (p, ts = [TM()]) => Object.keys(D.unites).filter(i => unite(i).esp 
   .sort((a, b) => Object.keys(GRP).indexOf(unite(a).grp) - Object.keys(GRP).indexOf(unite(b).grp) || (unite(a).ordre ?? 999) - (unite(b).ordre ?? 999) || unite(a).nom.localeCompare(unite(b).nom, 'fr', { numeric: true }));
 const rubT = (u, t) => { const r = trim(u, t); return [garni(r.eff), garni(r.act) || garni(r.jd) || garni(r.ja), garni(r.fin) || garni(r.som), garni(r.tem) && garni(r.plan), garni(r.cr1) || garni(r.liv1), garni(r.cr2) || garni(r.liv2)]; };
 const garniT = (u, t) => rubT(u, t).some(Boolean) || garni(trim(u, t).tem) || garni(trim(u, t).plan) || trim(u, t).statut === 'termine';
-const nomP = p => p === 'belier' ? 'CR Bélier' : p.startsWith('g_') ? GRP[p.slice(2)].n : unite(p.slice(2)).nom, gr = u => { const g = GRP[unite(u).grp] || GRP.zones; return g === GRP.ecoles && /personnel/i.test(unite(u).nom) ? { ...g, U: 'Personnel' } : g; };
+const nomP = p => p === 'belier' ? 'CR trimestriel Bélier' : p.startsWith('g_') ? GRP[p.slice(2)].n : unite(p.slice(2)).nom, gr = u => { const g = GRP[unite(u).grp] || GRP.zones; return g === GRP.ecoles && /personnel/i.test(unite(u).nom) ? { ...g, U: 'Personnel' } : g; };
 const chefs = u => String(unite(u).dir || '').split(',').map(x => x.trim()).filter(Boolean), role = (u, n) => ecole('u_' + u) ? (n === 1 ? 'Missionnaire' : 'Second missionnaire') : n === 1 ? 'Dirigeant' : unite(u).grp === 'zones' ? 'Épouse du dirigeant' : 'Second responsable';
 const titreCR = (u, n) => `CR spirituel : ${chefs(u)[n - 1] || role(u, n)}`, argent = v => v == null ? '–' : `${aff(v)} F`;
 function aggT(ids, ts) {
