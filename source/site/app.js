@@ -224,7 +224,7 @@ const V = {
     const x = infoE(e), ent = deEnt(e), l = liste(e), m = S.m, ret = Object.keys(D.unites).filter(i => unite(i).esp === e && unite(i).supprime), a = agg(l, [m]);
     const c = (u, k, t, v, n) => `<label class="f"><span>${t}</span><input class="in num" id="i-${k}-${E(u)}" inputmode="numeric" autocomplete="off" data-x="${k}" data-u="${E(u)}" value="${E(v ?? '')}">${n ? `<span class="calc">${n}</span>` : ''}</label>`;
     return (ent ? fil(infoG(e).n, 'g_' + unite(e.slice(2)).grp + '-mois') : fil(PART.effectifs.t, lienE(e, 'effectifs'))) + `<div class="vh"><div><h1>${ent ? E(x.n) : 'Effectifs'} : saisie</h1><p class="mut">${ent ? `Effectifs mensuels par ${x.u}` : E(x.n)}</p></div><div class="acts">${ent && l.length ? btn('ajout', `+ Ajouter une ${x.u}`, `data-e="${E(e)}"`) : ''}${nav(lm(m), 'Mois')}</div></div>` + (l.length ? derN(l, [m]) + notH([e], [m]) + `<p class="nbcr">Total fin ${lmi(m)} : <b id="tt">${aff(a.effFin)}</b><small id="tv">${a.vari == null ? '' : `Variation ${val('vari', a.vari)}`}</small></p>` : '') +
-      parSZ(l).map(([k, us]) => (k ? `<h2 class="szh">${E(k)} <span data-sz="${E(k)}">${aff(agg(us, [m]).effFin)}</span></h2>` : '') + us.map(u => { const f = full(u, m), r = rap(u, m).x || {}, z = connu(u, m), ct = x => ent ? MOIS[+x.slice(5) - 1].toLowerCase() : lm(x).toLowerCase(); return `<section class="card ${ent ? 'asl' : ''}"><div class="ch"><h2>${E(unite(u).nom)}</h2><span class="acts">${ent && aMembres() ? `<a class="btn" href="#l_${E(u)}">Membres${lignesM(u).length ? ` (${lignesM(u).length})` : ''}</a>` : ''}${btn('modif', 'Modifier', `data-u="${E(u)}"`)}</span></div>${ent ? dirU(u) : ''}<div class="grp" style="margin:0">${c(u, 'effAvant', `Fin ${ct(addM(m, -1))}`, f.effAvant, r.effAvant == null && f.effAvant != null ? 'Repris du mois précédent' : '')}${c(u, 'effFin', `Fin ${ct(m)}`, r.effFin, r.effFin == null && z ? `Dernier connu : ${aff(z.n)}, fin ${lmi(z.m)}` : '')}${c(u, 'nouv', ent ? 'Nouveaux' : 'Nouveaux frères', r.nouv)}</div><p class="mut" style="margin-top:8px">Variation : <b data-v="${E(u)}">${r.effFin == null ? '–' : val('vari', f.vari)}</b></p></section>`; }).join('')).join('') +
+      parSZ(l).map(([k, us]) => (k ? `<h2 class="szh" id="sz-${slug(k)}">${E(k)} <span data-sz="${E(k)}">${aff(agg(us, [m]).effFin)}</span></h2>` : '') + us.map(u => { const f = full(u, m), r = rap(u, m).x || {}, z = connu(u, m), ct = x => ent ? MOIS[+x.slice(5) - 1].toLowerCase() : lm(x).toLowerCase(); return `<section class="card ${ent ? 'asl' : ''}" id="as-${E(u)}"><div class="ch"><h2>${E(unite(u).nom)}</h2><span class="acts">${ent && aMembres() ? `<a class="btn" href="#l_${E(u)}">Membres${lignesM(u).length ? ` (${lignesM(u).length})` : ''}</a>` : ''}${btn('modif', 'Modifier', `data-u="${E(u)}"`)}</span></div>${ent ? dirU(u) : ''}<div class="grp" style="margin:0">${c(u, 'effAvant', `Fin ${ct(addM(m, -1))}`, f.effAvant, r.effAvant == null && f.effAvant != null ? 'Repris du mois précédent' : '')}${c(u, 'effFin', `Fin ${ct(m)}`, r.effFin, r.effFin == null && z ? `Dernier connu : ${aff(z.n)}, fin ${lmi(z.m)}` : '')}${c(u, 'nouv', ent ? 'Nouveaux' : 'Nouveaux frères', r.nouv)}</div><p class="mut" style="margin-top:8px">Variation : <b data-v="${E(u)}">${r.effFin == null ? '–' : val('vari', f.vari)}</b></p></section>`; }).join('')).join('') +
       (ent && l.length ? (z => `<section class="card"><h2>Pour toute l’entité</h2><p class="mut" style="margin-bottom:12px">Facultatif : les chiffres que vous n’avez pas ${x.u} par ${x.u}.</p><div class="grp j">${[...Object.entries(ZC), ['effAvant', `Total fin ${MOIS[+addM(m, -1).slice(5) - 1].toLowerCase()}`]].map(([k, t]) => `<label class="f"><span>${t}</span><input class="in num" id="z-${k}" data-z="${k}" inputmode="numeric" autocomplete="off" value="${E(z[k] ?? '')}"></label>`).join('')}</div><p class="note" id="zv" style="margin:12px 0 0" ${zAl(e, m) ? '' : 'hidden'}>${zAl(e, m)}</p></section>`)(zMois(e, m)) : '') +
       (l.length ? `<div id="rn">${recN(l, [m])}</div><div class="acts">${ent ? `<a class="btn pri" href="#${lienE(e, 'effectifs', 'bilan')}">Voir le bilan</a>` : ''}${btn('ajout', ent ? `Ajouter une ${x.u}` : `Ajouter des ${x.u}s`, `data-e="${e}"`)}<span class="sv mut" id="sv" style="align-self:center"></span></div>` : ent ? `<div class="empty"><p style="margin-bottom:14px">Commencez par écrire les noms des ${x.u}s. Vous saisirez ensuite l’effectif de chacune.</p>${btn('ajout', `Ajouter les ${x.u}s`, `data-e="${E(e)}"`, 'pri')}</div>` : `<div class="empty"><p style="margin-bottom:14px">Comment voulez-vous compter l’effectif ?</p><div class="acts" style="justify-content:center">${btn('ajout', `Par ${x.u}`, `data-e="${e}"`, 'pri')}${btn('unseul', `Un seul chiffre pour ${x.tout.toLowerCase()}`, `data-e="${e}"`)}</div></div>`) +
       (ret.length ? `<details class="plus"><summary>${x.U}s dans la corbeille (${ret.length})</summary>${ret.map(i => `<div class="row"><span><b>${E(unite(i).nom)}</b></span>${btn('remettre', 'Restaurer', `data-u="${E(i)}"`)}</div>`).join('')}</details>` : '');
@@ -322,7 +322,7 @@ const ligE = (p, ts) => p === 'belier' ? ents('g_ecoles', ts).map(u => [unite(u)
 const cellT = (k, v) => k === 'disV' ? vsg(v) : aff(v);
 /* liste des membres d'une assemblée : adultes, puis agneaux, comme dans les listes de la zone */
 function docL(u) {
-  const x = unite(u), l = lignesM(u), P = [['Adultes', 'Adulte'], ['Agneaux', 'Agneau'], ['Adulte ou agneau à préciser', '']].map(([t, a]) => [t, l.filter(([, y]) => (y.a || '') === a)]).filter(z => z[1].length), col = LC.filter(([k]) => k !== 'a' && (k !== 'fc' || l.some(([, y]) => y.fc))), w = [4, ...col.map(c => c[2])], W = sum(w);
+  const x = unite(u), l = lignesM(u), P = [['Adultes', 'Adulte'], ['Agneaux', 'Agneau'], ['Adulte ou agneau à préciser', '']].map(([t, a]) => [t, l.filter(([, y]) => (y.a || '') === a)]).filter(z => z[1].length), col = LC.filter(([k]) => k !== 'a'), w = [4, ...col.map(c => c[2])], W = sum(w);
   return { fichier: `Membres_${slug(x.nom)}_${jour()}`, paysage: true, parties: [{ nom: 'Membres', blocs: [{ t: 'titre', x: `Liste des membres : ${x.nom}`.toUpperCase() }, { t: 'p', x: [`CMCI, ${ESP.eglise.n}${deEnt(x.esp) ? ` : ${infoE(x.esp).n}` : ''}`, x.dir && `Dirigeant : ${x.dir}${x.contact ? `, ${x.contact}` : ''}`, `Liste du ${dc(jour())}`, resuL(u)].filter(Boolean).join('\n') },
     ...P.flatMap(([t, z]) => [{ t: 'h', x: `${t} : ${z.length}` }, tbl(['N°', ...col.map(c => c[1])], z.map(([, y], i) => [i + 1, ...col.map(([k]) => y[k] || '')]), { gauche: true, larg: w.map(v => v / W * 100) })])] }] };
 }
@@ -662,6 +662,37 @@ const pageP = d => { const y = d.y, L = [...d.ms].sort(), q = d.q, ans = annees(
 <p id="plr" style="margin-bottom:14px" aria-live="polite">${L.length ? `<b>${L.length} mois choisi${L.length > 1 ? 's' : ''} :</b> ${E(nomL(L).replace(/^./, c => c.toLowerCase()))}.` : 'Aucun mois choisi.'}</p>
 <h3>Télécharger un seul fichier</h3><div class="fmt">${[['docx', 'Word'], ['pdf', 'PDF'], ['xlsx', 'Excel']].map(([f, t]) => btn('plf', t, `data-f="${f}"`)).join('')}</div><div class="acts" style="margin-top:12px">${btn('plmsg', 'Un seul message à envoyer', '', 'pri')}</div><p class="mut" id="mx" role="status" style="margin-top:12px"></p>`; };
 
+/* ---------- Recherche d'une entité, depuis toutes les pages ----------
+   Accents, majuscules, apostrophes et espaces ne comptent pas. Un nom trouvé passe avant un dirigeant, puis avant ce qui est rattaché. */
+const LOUPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>', colle = s => norm(s).replace(/ /g, ''), VIDES = /^(sr|soeur|fr|frere|chez|la|le|les|l|de|du|d|zone|assemblee|dirigeant)$/;
+const trouve = (q, l) => { const h = ' ' + norm(l.join(' ')), m = norm(q).split(' ').filter(Boolean); return m.length > 0 && (m.every(x => h.includes(' ' + x)) || l.some(x => colle(x).includes(colle(q)))); };
+function entites() {
+  const L = [], EM = 'Effectifs du mois', sz = new Set();
+  for (const [i, x] of Object.entries(D.unites)) {
+    if (x.supprime) continue;
+    if (x.esp === 'belier' && GRP[x.grp]) L.push({ n: x.nom, d: x.dir, t: x.tmp ? 'Groupe provisoire' : GRP[x.grp].U, l: [...(x.tmp ? [] : [['CR trimestriel', `u_${i}`]]), ...(x.grp === 'ecoles' ? [] : [[EM, `u_${i}-mois`]])] });
+    else if (deEnt(x.esp)) {
+      const z = D.unites[x.esp.slice(2)], h = `u_${x.esp.slice(2)}-mois`; if (!z || z.supprime) continue;
+      L.push({ n: x.nom, d: x.dir, t: infoE(x.esp).U, r: [z.nom, x.sz], l: [[EM, h, 'as-' + i], ...(aMembres() ? [['Membres', 'l_' + i]] : [])] });
+      if (x.sz && !sz.has(h + x.sz)) { sz.add(h + x.sz); L.push({ n: x.sz, t: 'Sous-zone', r: [z.nom], l: [[EM, h, 'sz-' + slug(x.sz)]] }); }
+    }
+  }
+  for (const [k, p] of Object.entries(PART)) L.push({ n: p.t, t: 'Rubrique', r: [ESP.eglise.n], l: [['Ouvrir', 'eglise-' + k]] });
+  for (const [k, p] of Object.entries(GRP)) L.push({ n: p.n, t: 'Groupe', r: [ESP.belier.n], l: [['Ouvrir', 'g_' + k]] });
+  return L;
+}
+function chercher(q) {
+  const L = entites(), rg = x => !x.r ? 0 : x.t === 'Sous-zone' ? 1 : 2, un = w => L.map(x => { const n = norm(x.n), c = colle(w); return [n.startsWith(norm(w)) || colle(n).startsWith(c) ? 0 : trouve(w, [x.n]) ? 1 : trouve(w, [x.d || '']) ? 2 : trouve(w, [x.n, x.d || '', x.t, ...(x.r || []).filter(Boolean)]) ? 3 : 9, x]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || rg(a[1]) - rg(b[1]) || a[1].n.localeCompare(b[1].n, 'fr', { numeric: true })).map(x => x[1]);
+  const r = un(q), w = norm(q).split(' ').filter(x => !VIDES.test(x)).join(' '); return r.length || !w ? r : un(w);
+}
+const resR = q => {
+  if (!norm(q)) return '<p class="mut">Zone, sous-zone, assemblée, axe, village, département, école, ou nom d’un dirigeant. Les accents et les majuscules ne comptent pas.</p>';
+  if (!isReady()) return `<p class="mut">${msg}</p>`;
+  const l = chercher(q); return l.length ? l.slice(0, 40).map(x => `<div class="row rch"><span><b>${E(x.n)}</b><small>${E([x.t, ...(x.r || [])].filter(Boolean).join(', '))}</small>${x.d ? `<small>${x.t === GRP.ecoles.U ? 'Responsables' : 'Dirigeant'} : ${E(x.d)}</small>` : ''}</span><span class="acts">${x.l.map(([t, h, c]) => btn('rgo', t, `data-h="${E(h)}" data-c="${E(c || '')}" aria-label="${E(`${x.n} : ${t}`)}"`)).join('')}</span></div>`).join('') + (l.length > 40 ? `<p class="mut">${aff(l.length - 40)} autres résultats. Précisez le nom.</p>` : '') : `<p class="empty">Rien trouvé pour « ${E(q.trim())} ».</p>`;
+};
+/* amène l'élément à l'écran et l'entoure un instant */
+function viser(x) { if (!x) return; x.scrollIntoView({ block: x.tagName === 'TR' ? 'nearest' : 'center' }); x.classList.add('vise'); setTimeout(() => x.classList.remove('vise'), 3000); }
+
 /* ---------- Fenêtres ---------- */
 const BRO = 'cr-eglise-brouillon', lireB = () => { try { return JSON.parse(localStorage.getItem(cleJ(BRO)) || '{}') || {}; } catch { return {}; } };
 /* une réunion commencée et pas enregistrée reste sur l'appareil */
@@ -680,6 +711,7 @@ function modal(d) {
   else if (d.k === 'seance') { const p = PART[d.p], lieux = [...new Set([...Object.values(D.seances).filter(a => a.esp === d.e).map(a => a.lieu), ...Object.values(D.unites).filter(x => deEnt(x.esp) && !x.supprime).map(x => x.nom)].filter(Boolean))].slice(0, 40);
     $('pn').innerHTML = tete(d.id ? `Modifier ${p.le}` : p.noter) + `<div class="grp">${inp('date', p.jours ? 'Premier jour' : 'Date', `type="date" max="${jour()}"`, p.jours ? '' : 'w')}${p.jours ? inp('fin', 'Dernier jour', `type="date" max="${jour()}"`) : ''}${inp('lieu', 'Lieu', 'list="lieux"', 'w')}<datalist id="lieux">${lieux.map(x => `<option value="${E(x)}">`).join('')}</datalist>${p.f.map(k => k === 'jour' ? inp(k, CHT[k], 'inputmode="numeric" autocomplete="off"') : k === 'heure' ? inp(k, CHT[k], 'placeholder="00h00" autocomplete="off"') : k === 'theme' ? `<label class="f w"><span>${CHT.theme}</span><textarea class="in" id="m-theme" data-m="theme" rows="2">${E(v.theme || '')}</textarea></label>` : inp(k, nomC(k, d.p), `list="l-${k}"`, 'w') + `<datalist id="l-${k}">${[...new Set(Object.values(D.seances).filter(a => !a.supprime && (k !== 'nom' || a.part === d.p)).map(a => a[k]).filter(Boolean))].slice(0, 40).map(x => `<option value="${E(x)}">`).join('')}</datalist>`).join('')}${champN(d.p, v).map(k => inp(k, CHN[k], 'inputmode="numeric" autocomplete="off"')).join('')}${inp('presents', 'Total des présents', 'inputmode="numeric" autocomplete="off"', 'w')}<p class="mut sm w" id="ms" style="margin:-8px 0 0">${aideS(v)}</p>${inp('h', p.ens ? 'Durée : heures' : 'Temps de prière : heures', 'inputmode="numeric" autocomplete="off"')}${inp('min', 'Minutes', 'inputmode="numeric" autocomplete="off"')}<label class="f w"><span>Observations (facultatif)</span><textarea class="in" id="m-note" data-m="note">${E(v.note || '')}</textarea></label></div><p class="neg" id="mx" role="alert" style="margin-bottom:10px"></p><div class="acts">${btn('okseance', 'Enregistrer', '', 'pri gros')}${d.id ? btn('supprimer', 'Supprimer', '', 'dan') : btn('vider', 'Effacer')}</div>`; }
   else if (d.k === 'ext') { const [t, corps, bas] = CR_EXT.fenetres[d.id](v); $('pn').innerHTML = tete(t) + corps + (bas ? `<div class="acts" style="margin-top:14px">${bas}</div>` : ''); }
+  else if (d.k === 'rech') { $('pn').innerHTML = tete('Rechercher') + `<label class="chl gr">${LOUPE}<input type="search" id="m-q" data-m="q" placeholder="Nom ou dirigeant" aria-label="Nom d’une entité ou d’un dirigeant" autocomplete="off" enterkeyhint="search" value="${E(v.q || '')}"></label><div id="rres" aria-live="polite">${resR(v.q || '')}</div>`; $('m-q').focus(); return; }
   else if (d.k === 'plus') $('pn').innerHTML = tete('Plusieurs mois') + pageP(d);
   else if (d.k === 'envoi') $('pn').innerHTML = tete('Envoyer') + `<pre class="msg">${E(d.txt).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</pre><div class="acts"><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/${d.num || ''}?text=${E(encodeURIComponent(d.txt))}">Envoyer par WhatsApp</a>${btn('copier', 'Copier le message')}</div>`;
   else $('pn').innerHTML = tete('Télécharger') + `<div class="fmt">${[['docx', 'Word'], ['pdf', 'PDF'], ['xlsx', 'Excel']].map(([f, t]) => btn('fmt', t, `data-f="${f}"`)).join('')}</div><p class="mut" id="mx" role="status" style="margin-top:12px"></p>`;
@@ -688,21 +720,35 @@ function modal(d) {
 
 /* ---------- Liste des membres d'une assemblée : un tableau qui se remplit comme dans Excel ----------
    Une fiche par assemblée dans « listes », une ligne par personne. Rien ici ne change les effectifs du mois. */
-const LC = [['n', 'Noms et prénoms', 26], ['c', 'Contact', 15], ['f', 'Faiseur de disciple', 22], ['fc', 'Contact du faiseur de disciple', 15], ['p', 'Profession', 13], ['a', 'Adulte ou agneau', 9]], AGE = ['Adulte', 'Agneau'];
+const LC = [['n', 'Noms et prénoms', 26], ['c', 'Contact', 15], ['f', 'Faiseur de disciple', 22], ['p', 'Profession', 13], ['a', 'Adulte ou agneau', 9]], AGE = ['Adulte', 'Agneau'];
 const aMembres = () => !!D.listes && ecrit(), idL = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const lignesM = u => Object.entries(D.listes?.[u]?.m || {}).filter(([, x]) => !x.supprime && LC.some(([k]) => x[k])).sort((a, b) => S.az ? !a[1].n - !b[1].n || String(a[1].n).localeCompare(String(b[1].n), 'fr') : (a[1].o ?? 0) - (b[1].o ?? 0) || (a[0] < b[0] ? -1 : 1));
+/* toujours dans cet ordre : adultes, agneaux, puis âge à préciser ; de A à Z dans chaque groupe */
+const rangL = x => (AGE.indexOf(x.a) + 3) % 3, lignesM = u => Object.entries(D.listes?.[u]?.m || {}).filter(([, x]) => !x.supprime && LC.some(([k]) => x[k])).sort(([i, a], [j, b]) => rangL(a) - rangL(b) || !a.n - !b.n || String(a.n || '').localeCompare(String(b.n || ''), 'fr') || (a.o ?? 0) - (b.o ?? 0) || (i < j ? -1 : 1));
 const resuL = u => { const l = lignesM(u), n = AGE.map(t => l.filter(([, x]) => x.a === t).length), z = l.length - n[0] - n[1]; return l.length ? `${pl(l.length, 'personne')} dans la liste : ${pl(n[0], 'adulte')}, ${aff(n[1])} agneau${n[1] > 1 ? 'x' : ''}${z ? `, ${aff(z)} à préciser` : ''}.` : 'Aucune personne dans la liste.'; };
-const ligneL = (i, r, x) => `<tr data-r="${r}" class="${x ? '' : 'vide'}"><td>${i}</td>${LC.map(([k, t]) => `<td>${k === 'a' ? `<select data-l="a" aria-label="${t}, ligne ${i}"><option value=""></option>${AGE.map(o => `<option ${x?.a === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input data-l="${k}" aria-label="${t}, ligne ${i}" ${/c$/.test(k) ? 'inputmode="tel"' : ''} autocomplete="off" maxlength="120" value="${E(x?.[k] ?? '')}">`}</td>`).join('')}<td><button type="button" data-a="oter" data-r="${r}" aria-label="Supprimer la ligne ${i}">×</button></td></tr>`;
+const ligneL = (i, r, x, c = '') => `<tr data-r="${r}" class="${x ? c : 'vide'}"><td>${i}</td>${LC.map(([k, t]) => `<td>${k === 'a' ? `<select data-l="a" aria-label="${t}, ligne ${i}"><option value=""></option>${AGE.map(o => `<option ${x?.a === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input data-l="${k}" aria-label="${t}, ligne ${i}" ${/c$/.test(k) ? 'inputmode="tel"' : ''} autocomplete="off" maxlength="120" value="${E(x?.[k] ?? '')}">`}</td>`).join('')}<td><button type="button" data-a="oter" data-r="${r}" aria-label="Supprimer la ligne ${i}">×</button></td></tr>`;
 const blancs = (n, i) => Array.from({ length: n }, (_, j) => ligneL(i + j + 1, idL())).join('');
 function vueL(u) {
   const x = D.unites[u], e = x?.esp, retour = x && deEnt(e) ? [infoE(e).n, lienE(e, 'effectifs', 'saisie')] : ['Accueil', 'accueil'];
   if (!x || !aMembres()) return fil(...retour) + `<p class="empty">${x ? 'La liste des membres est réservée aux missionnaires et aux responsables.' : 'Cette assemblée n’existe plus.'}</p>`;
   const l = lignesM(u);
-  return fil(...retour) + `<div class="vh"><div><h1>Membres : ${E(x.nom)}</h1><p class="mut" id="lr">${resuL(u)}</p></div><div class="acts">${btn('azl', 'Trier de A à Z', `aria-pressed="${!!S.az}"`)}</div></div>${l.length ? `<div class="flt" style="align-items:center;margin-bottom:12px"><b>Télécharger la liste</b><div class="acts">${[['docx', 'Word'], ['xlsx', 'Excel'], ['pdf', 'PDF']].map(([f, t]) => btn('listf', t, `data-f="${f}" data-u="${E(u)}"`, f === 'docx' ? 'pri' : '')).join('')}</div></div>` : ''}
-<div class="scroll xl"><table><thead><tr><th>N°</th>${LC.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody id="xl">${l.map(([r, y], i) => ligneL(i + 1, r, y)).join('')}${blancs(l.length ? 3 : 8, l.length)}</tbody></table></div><div class="acts">${btn('plusl', '+ Ajouter des lignes')}</div><p class="mut" style="margin-top:12px">Écrivez dans les cases, tout s’enregistre seul. Vous pouvez aussi copier des lignes dans Excel et les coller ici, dans la première case voulue. Cette liste ne change pas l’effectif du mois.</p>`;
+  return fil(...retour) + `<div class="vh"><div><h1>Membres : ${E(x.nom)}</h1><p class="mut" id="lr">${resuL(u)}</p></div>${l.length > 5 ? `<label class="chl">${LOUPE}<input type="search" id="lq" placeholder="Chercher une personne" aria-label="Chercher une personne dans la liste" autocomplete="off" value="${E(S.lq || '')}"></label>` : ''}</div>${l.length ? `<div class="flt" style="align-items:center;margin-bottom:12px"><b>Télécharger la liste</b><div class="acts">${[['docx', 'Word'], ['xlsx', 'Excel'], ['pdf', 'PDF']].map(([f, t]) => btn('listf', t, `data-f="${f}" data-u="${E(u)}"`, f === 'docx' ? 'pri' : '')).join('')}</div></div>` : ''}
+<div class="scroll xl"><table><thead><tr><th>N°</th>${LC.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody id="xl" data-u="l_${E(u)}">${l.map(([r, y], i) => ligneL(i + 1, r, y, i && rangL(y) !== rangL(l[i - 1][1]) ? 'dg' : '')).join('')}${blancs(l.length ? 3 : 8, l.length)}</tbody></table></div><div class="acts">${btn('plusl', '+ Ajouter des lignes')}</div><p class="mut" style="margin-top:12px">Écrivez dans les cases, tout s’enregistre seul. Vous pouvez aussi copier des lignes dans Excel et les coller ici, dans la première case voulue. La liste se classe seule après la saisie : adultes, puis agneaux, de A à Z. Cette liste ne change pas l’effectif du mois.</p>`;
 }
 const ordreL = u => Math.max(0, ...Object.values(D.listes[u]?.m || {}).map(x => x.o || 0)) + 1;
-function ecrisL(u, m) { let o = ordreL(u); const c = D.listes[u]?.m || {}; put('listes', u, { unite: u, m: Object.fromEntries(Object.entries(m).map(([r, x]) => [r, c[r] ? x : { ...x, o: o++, supprime: false }])) }); }
+/* recherche dans la liste : les lignes qui ne correspondent pas sont seulement cachées */
+function filtreL() {
+  const q = $('lq') && S.lq || '', u = page.slice(2); let n = 0;
+  for (const tr of $('xl').children) { const x = D.listes[u]?.m?.[tr.dataset.r]; tr.hidden = !!norm(q) && !(x && trouve(q, LC.map(([k]) => x[k] || ''))); if (!tr.hidden) n++; }
+  $('lr').textContent = norm(q) ? n ? `${pl(n, 'personne')} trouvée${n > 1 ? 's' : ''}.` : 'Personne avec ce nom dans la liste.' : resuL(u);
+}
+/* le classement attend que l'on quitte le tableau : une ligne ne bouge jamais pendant la saisie */
+let derL = ''; const ordreX = () => { const m = D.listes?.[page.slice(2)]?.m || {}; return [...$('xl').children].map(x => x.dataset.r).filter(r => m[r] && !m[r].supprime && LC.some(([k]) => m[r][k])).join(); };
+function classerL() {
+  const a = document.activeElement; if (!page.startsWith('l_') || !$('xl') || S.modal || down || $('app').contains(a) && a.matches('input,select')) return;
+  if (ordreX() !== lignesM(page.slice(2)).map(x => x[0]).join()) render(1);
+}
+addEventListener('focusout', () => page.startsWith('l_') && setTimeout(classerL, 700));
+function ecrisL(u, m) { derL = Object.keys(m).at(-1); let o = ordreL(u); const c = D.listes[u]?.m || {}; put('listes', u, { unite: u, m: Object.fromEntries(Object.entries(m).map(([r, x]) => [r, c[r] ? x : { ...x, o: o++, supprime: false }])) }); }
 /* cellules copiées dans Excel : colonnes séparées par des tabulations, guillemets autour des cases qui ont un retour à la ligne */
 function cellules(s) {
   s = s.replace(/\r/g, '').replace(/\n+$/, ''); const l = [['']]; let q = false;
@@ -711,9 +757,13 @@ function cellules(s) {
 }
 addEventListener('paste', e => {
   const t = e.target, d = t.dataset; if (!d?.l || !page.startsWith('l_')) return; let q = cellules(e.clipboardData?.getData('text/plain') || ''); if (q.length < 2 && q[0].length < 2) return; e.preventDefault();
-  const u = page.slice(2), k0 = LC.findIndex(c => c[0] === d.l), tete = /^(n|no|numero|noms?( et)?( prenoms?)?)$/; if (!k0 && q.length > 1 && tete.test(norm(q[0][0]))) q.shift(); /* ligne de titres */
+  const u = page.slice(2), k0 = LC.findIndex(c => c[0] === d.l), tete = /^(n|no|numero|noms?( et)?( prenoms?)?)$/;
+  if (!k0 && q.length > 1 && tete.test(norm(q[0][0]))) { /* ligne de titres : chaque colonne va à sa place, les autres sont laissées */
+    const t = q.shift().map(norm), r = [/^noms?\b/, /^(contact|tel|telephone|numero)s?\b(?!.*(faiseur|\bfd\b))/, /^(faiseur|fd\b)/, /profession/, /adulte|agneau|^age$/].map((x, k) => t.findIndex((y, i) => x.test(y) && !(k === 1 && !i))); if (r[0] >= 0 && r.some((c, k) => k && c >= 0)) q = q.map(l => r.map(c => l[c] ?? ''));
+  }
   if (!k0 && q.every(r => /^\d{0,4}$/.test(r[0])) && q.some(r => r[1])) q = q.map(r => r.slice(1)); /* colonne de numéros */
-  const tr = [...$('xl').children].map(x => x.dataset.r), i0 = tr.indexOf(t.closest('tr').dataset.r), c = D.listes[u]?.m || {}, m = {}, av = {}; let n = 0, ages = 0;
+  if (!k0) q = q.map(r => r.length === 6 && /^(adulte|agneau)/.test(norm(r[5])) ? r.filter((_, i) => i !== 3) : r); /* ancien tableau, avec le contact du faiseur de disciple */
+  const tr = [...$('xl').children].filter(x => !x.hidden).map(x => x.dataset.r), i0 = tr.indexOf(t.closest('tr').dataset.r), c = D.listes[u]?.m || {}, m = {}, av = {}; let n = 0, ages = 0;
   q.forEach((r, i) => {
     const id = tr[i0 + i] || idL(); r.slice(0, LC.length - k0).forEach((v, j) => {
       const k = LC[k0 + j][0]; if (!v) return; if (k === 'a') { const g = /^ad/.test(norm(v)) ? 'Adulte' : /^ag/.test(norm(v)) ? 'Agneau' : ''; if (!g) { ages++; return; } v = g; }
@@ -721,11 +771,11 @@ addEventListener('paste', e => {
       (m[id] = m[id] || {})[k] = v.slice(0, 120); (av[id] = av[id] || {})[k] = c[id]?.[k] ?? '';
     }); if (m[id]) n++;
   });
-  if (!n) return; ecrisL(u, m); render(1); toast(`${pl(n, 'ligne')} collée${n > 1 ? 's' : ''}.${ages ? ` ${pl(ages, 'case')} « Adulte ou agneau » à préciser.` : ''}`, () => { ecrisL(u, av); render(1); });
+  if (!n) return; ecrisL(u, m); S.lq = ''; render(1); toast(`${pl(n, 'ligne')} collée${n > 1 ? 's' : ''}, liste classée.${ages ? ` ${pl(ages, 'case')} « Adulte ou agneau » à préciser.` : ''}`, () => { ecrisL(u, av); render(1); });
 });
 addEventListener('keydown', e => {
   const t = e.target; if (!t.dataset?.l || t.tagName !== 'INPUT' || !['Enter', 'ArrowDown', 'ArrowUp'].includes(e.key) || e.isComposing) return; e.preventDefault();
-  t.closest('tr')[e.key === 'ArrowUp' ? 'previousElementSibling' : 'nextElementSibling']?.querySelector(`[data-l=${t.dataset.l}]`)?.focus();
+  let r = t.closest('tr'); do r = r[e.key === 'ArrowUp' ? 'previousElementSibling' : 'nextElementSibling']; while (r?.hidden); r?.querySelector(`[data-l=${t.dataset.l}]`)?.focus();
 });
 
 /* ---------- Actions ---------- */
@@ -738,6 +788,8 @@ const memeL = (e, x) => e.startsWith('g_') ? x.esp === 'belier' && x.grp === e.s
 const estB = () => page === 'belier' || /^[gu]_/.test(page);
 const versM = m => { if (m !== S.m) { S.m = m; ecouter(); } };
 const A = {
+  rech: () => { $('shell').classList.remove('open'); modal({ k: 'rech', v: {} }); },
+  rgo(d) { const h = '#' + d.h, ici = location.hash === h; modal(null); if (ici) render(1); else location.hash = d.h; if (d.c) setTimeout(() => viser($(d.c)), ici ? 0 : 80); },
   menu: () => $('shell').classList.toggle('open'), retry: () => { failed = false; flushAll(); sync(); }, fermer: () => { modal(null); render(1); }, annuler: () => { const f = tF; $('toast').textContent = ''; f?.(); },
   aumois(d) { S.m = d.m; ecouter(); render(1); },
   pas(d) { S.m = addM(S.m, +d.n * (page === 'global' ? S.per === 'an' ? 12 : S.per === 'trim' || G().d === 'belier' ? 3 : 1 : estB() && !sub.startsWith('mois') ? sub === 'bilan' && S.per === 'an' ? 12 : 3 : sub === 'saisie' || (sub === 'mois' && page.startsWith('u_')) || S.per === 'mois' ? 1 : S.per === 'trim' ? 3 : 12)); ecouter(); render(1); }, per(d) { S.per = d.v; render(1); },
@@ -787,13 +839,13 @@ const A = {
   export: d => dl ? modal({ k: 'export', t: d.t, e: d.e, p: d.k }) : toast('Le téléchargement n’est pas disponible ici.'),
   fmt(d) { const q = S.modal; return A.ecrisF(q.t === 'G' ? docG() : q.t ? docT(q.t) : docPart(q.e, q.p), d.f); },
   async listf(d, b) { if (!dl) return toast('Le téléchargement n’est pas disponible ici.'); const t = b.textContent; b.disabled = true; b.textContent = 'Préparation…'; try { const doc = docL(d.u); await dl.save({ filename: `${doc.fichier}.${d.f}`, data: await Exports[d.f](doc) }); toast('Fichier prêt'); } catch (x) { console.warn(x); toast('Le fichier n’a pas été préparé. Vérifiez la connexion, puis réessayez.'); } b.disabled = false; b.textContent = t; },
-  azl() { S.az = !S.az; render(1); }, plusl() { const n = $('xl').children.length; $('xl').insertAdjacentHTML('beforeend', blancs(10, n)); $('xl').children[n].querySelector('input').focus(); },
+  plusl() { if (S.lq) { S.lq = $('lq').value = ''; filtreL(); } const n = $('xl').children.length; $('xl').insertAdjacentHTML('beforeend', blancs(10, n)); $('xl').children[n].querySelector('input').focus(); },
   oter(d) { const u = page.slice(2), n = D.listes[u]?.m?.[d.r]?.n; if (!D.listes[u]?.m?.[d.r]) return; put('listes', u, { m: { [d.r]: { supprime: true, supLe: new Date().toISOString(), supPar: window.CR_EXT?.nom?.() || '' } } }); render(1); toast(`${n || 'Ligne'} : mise dans la corbeille`, () => { put('listes', u, { m: { [d.r]: { supprime: false } } }); render(1); }); },
   confok(d) { const c = S.conf.splice(+d.i, 1)[0]; put(...c.path.split('/'), c.p); render(1); }, confno(d) { const c = S.conf.splice(+d.i, 1)[0]; noter(c.path); render(1); }
 };
 const ECR = new Set(['ajout', 'unseul', 'okajout', 'ajoutp', 'supu', 'okmodif', 'retirer', 'remettre', 'noter', 'vider', 'okseance', 'supprimer', 'finir', 'confok', 'oter', 'plusl']);
 addEventListener('click', e => { if (e.target.id === 'sheet') return A.fermer(); const b = e.target.closest?.('[data-a]'); if (b) !ecrit() && ECR.has(b.dataset.a) ? toast(LECT) : A[b.dataset.a](b.dataset, b); if (e.target.closest?.('.nav a')) $('shell').classList.remove('open'); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal) A.fermer(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal) A.fermer(); if (e.key === 'Enter' && e.target.id === 'm-q' && !e.isComposing) document.querySelector('#rres [data-a=rgo]')?.click(); });
 function majE() {
   const e = espC(), l = liste(e), a = agg(l, [S.m]); $('tt').textContent = aff(a.effFin); $('tv').textContent = a.vari == null ? '' : `Variation ${val('vari', a.vari)}`;
   for (const x of document.querySelectorAll('[data-sz]')) x.textContent = aff(agg(l.filter(u => unite(u).sz === x.dataset.sz), [S.m]).effFin);
@@ -802,10 +854,11 @@ function majE() {
 }
 addEventListener('input', e => {
   const t = e.target, d = t.dataset;
-  if (d.m) { const v = S.modal.v, av = S.modal.k === 'seance' ? totS(v) : null; v[d.m] = t.value; if (S.modal.k === 'seance') { if (SOMME.includes(d.m) && (!v.presents || lire(String(v.presents)) === av)) $('m-presents').value = v.presents = totS(v) ?? ''; $('ms').textContent = aideS(v); } if ($('mx')) $('mx').textContent = ''; if (S.modal.k === 'seance') garderB(cleB(S.modal), S.modal); }
+  if (d.m) { if (!S.modal) return; const v = S.modal.v, av = S.modal.k === 'seance' ? totS(v) : null; v[d.m] = t.value; if (S.modal.k === 'rech') { $('rres').innerHTML = resR(t.value); return; } if (S.modal.k === 'seance') { if (SOMME.includes(d.m) && (!v.presents || lire(String(v.presents)) === av)) $('m-presents').value = v.presents = totS(v) ?? ''; $('ms').textContent = aideS(v); } if ($('mx')) $('mx').textContent = ''; if (S.modal.k === 'seance') garderB(cleB(S.modal), S.modal); }
+  else if (t.id === 'lq') { S.lq = t.value; filtreL(); }
   else if (d.l) {
     const u = page.slice(2), tr = t.closest('tr'); if (!isReady()) return toast('Connexion en cours, réessayez dans un instant.'); ecrisL(u, { [tr.dataset.r]: { [d.l]: t.value } });
-    tr.classList.remove('vide'); if (!tr.nextElementSibling) $('xl').insertAdjacentHTML('beforeend', blancs(1, $('xl').children.length)); $('lr').textContent = resuL(u);
+    tr.classList.remove('vide'); if (!tr.nextElementSibling) $('xl').insertAdjacentHTML('beforeend', blancs(1, $('xl').children.length)); if (!S.lq) $('lr').textContent = resuL(u);
   }
   else if (d.t) {
     const u = page.slice(2), m = TM(), v = d.n ? lire(t.value) : t.value; if (d.n) t.setAttribute('aria-invalid', v === undefined); if (v === undefined) return;
@@ -835,13 +888,15 @@ function render(force) {
   $('nav').innerHTML = l('accueil', 'Accueil') + l('global', 'CR global', '#f3c34e') + `<p>${ESP.eglise.n}</p>` + Object.entries(PART).map(([k, p]) => l(`eglise-${k}`, p.t, `color-mix(in srgb,${p.c} 60%,#fff)`, (page === 'eglise' && part === k) || (k === 'effectifs' && sub.startsWith('mois')))).join('') + '<p>CR trimestriel Bélier</p>' + Object.entries(GRP).map(([k, g]) => l('g_' + k, g.n, `color-mix(in srgb,${g.c} 60%,#fff)`, (page === 'g_' + k && !sub.startsWith('mois')) || (page.startsWith('u_') && !sub.startsWith('mois') && unite(page.slice(2)).grp === k))).join('') + l('belier-bilan', 'Bilan du trimestre', '#f3c34e', page === 'belier' && sub === 'bilan') + (window.CR_EXT ? CR_EXT.nav((h, t) => l(h, t, '#fff')) : '');
   if (!isReady()) { $('app').innerHTML = `<p class="note">${msg}</p>`; return; }
   const y = scrollY, conf = S.conf.map((c, i) => { const [k, id] = c.path.split('/'), q = D[k][id] || {}; return `<p class="note"><b>Saisie non envoyée</b> : ${E(k === 'unites' ? q.nom : k === 'listes' ? `Membres de ${unite(id).nom}` : k !== 'seances' ? `CR de ${unite(D.unites[id.slice(8)] ? id.slice(8) : id.slice(10)).nom}, ${lm(id.slice(0, 7))}` : `${PART[q.part]?.t || 'réunion'}, ${q.date ? dc(q.date) : ''}`)}. La fiche a été modifiée depuis, sur un autre appareil. ${btn('confok', 'Utiliser ma saisie', `data-i="${i}"`)} ${btn('confno', 'Garder la fiche actuelle', `data-i="${i}"`)}</p>`; }).join('');
-  $('app').innerHTML = conf + (page === 'utilisateurs' ? CR_EXT.page() : page === 'corbeille' ? CR_EXT.corbeille() : page.startsWith('l_') ? vueL(page.slice(2)) : estB() ? vueB() : page === 'eglise' && part === 'effectifs' ? !sub ? vueE() : sub === 'bilan' ? vueMB('belier') : vueM('belier') : ESP[page] ? !part ? V.entree(page) : !sub ? V.part(page, part) : sub === 'bilan' ? V.bilan(page, part) : PART[part].eff ? V.effectifs(page) : V.saisie(page, part) : page === 'global' ? vueG() : (!Object.keys(D.unites).length && frais.unites && window.CR_EXT?.vide?.() || '') + V.accueil()); if (!ecrit()) for (const x of $('app').querySelectorAll('[data-t],[data-x],[data-z]')) x.matches('select') ? x.disabled = true : x.readOnly = true; scrollTo(0, y); sync();
+  const xl = page.startsWith('l_') && $('xl')?.dataset.u === page && { o: ordreX(), y: document.querySelector('.xl').scrollTop };
+  $('app').innerHTML = conf + (page === 'utilisateurs' ? CR_EXT.page() : page === 'corbeille' ? CR_EXT.corbeille() : page.startsWith('l_') ? vueL(page.slice(2)) : estB() ? vueB() : page === 'eglise' && part === 'effectifs' ? !sub ? vueE() : sub === 'bilan' ? vueMB('belier') : vueM('belier') : ESP[page] ? !part ? V.entree(page) : !sub ? V.part(page, part) : sub === 'bilan' ? V.bilan(page, part) : PART[part].eff ? V.effectifs(page) : V.saisie(page, part) : page === 'global' ? vueG() : (!Object.keys(D.unites).length && frais.unites && window.CR_EXT?.vide?.() || '') + V.accueil()); if (!ecrit()) for (const x of $('app').querySelectorAll('[data-t],[data-x],[data-z]')) x.matches('select') ? x.disabled = true : x.readOnly = true; if (S.lq && $('lq')) filtreL(); scrollTo(0, y); sync();
+  if (xl && $('xl')) { document.querySelector('.xl').scrollTop = xl.y; if (derL && xl.o !== ordreX()) { viser(document.querySelector(`#xl [data-r="${derL}"]`)); toast('Liste classée : adultes, puis agneaux, de A à Z'); } derL = ''; }
 }
 function route() {
   let [a, b, c] = location.hash.slice(1).split('-'); if (a === 'belier' && b === 'mois') [a, b] = ['eglise', 'effectifs']; const av = page + part + sub;
   const B = a === 'belier' || /^u_./.test(a) || (a.startsWith('g_') && !!GRP[a.slice(2)]);
   page = B || ESP[a] || (/^l_./.test(a) && window.CR_EXT) || a === 'global' || ((a === 'utilisateurs' || a === 'corbeille') && window.CR_EXT) ? a : 'accueil'; part = a === 'eglise' && PART[b] ? b : ''; sub = B ? b === 'bilan' || b === 'mois' || b === 'moisbilan' || (b === 'saisie' && a.startsWith('u_')) ? b : '' : part && ['saisie', 'bilan'].includes(c) ? c : '';
-  if (av !== page + part + sub) S.et = S.et0 || 1; S.et0 = 0;
+  if (av !== page + part + sub) { S.et = S.et0 || 1; S.lq = ''; } S.et0 = 0;
   render(1); if (av !== page + part + sub) { if (S.modal) modal(null); scrollTo(0, 0); }
 }
 addEventListener('hashchange', route);
