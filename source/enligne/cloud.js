@@ -6,8 +6,9 @@
   const VERSION = '/*VERSION*/';
   const ADMIN = { mail: '/*ADMIN_MAIL*/', nom: '/*ADMIN_NOM*/' };
   const SOURCE = window.CR_SOURCE || ''; /* ouvert depuis LWS : la dernière version est lue sur GitHub */
-  const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
-  const RC = { lecteur: 'Lecteur', missionnaire: 'Missionnaire', responsable: 'Responsable' };
+  /* le droit « Secrétaire » garde son nom interne « missionnaire », pour que les comptes et les règles de la base ne changent pas */
+  const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Secrétaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
+  const RC = { lecteur: 'Lecteur', missionnaire: 'Secrétaire', responsable: 'Responsable' };
   const $ = id => document.getElementById(id);
   const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toast = t => window.CR?.toast(t), redraw = () => window.CR?.render();

@@ -1,6 +1,6 @@
 rules_version = '2';
 // CR Église de Yamoussoukro : règles de sécurité de la base.
-// Lecteur : consulte. Missionnaire : remplit et modifie. Responsable : tout, y compris les utilisateurs.
+// Lecteur : consulte. Secrétaire (nom interne : missionnaire) : remplit et modifie. Responsable : tout, y compris les utilisateurs.
 // Suppression définitive : seulement un Responsable. Les autres mettent à la corbeille (champ « supprime ») et ne peuvent
 // ni effacer une fiche, ni lui retirer des rubriques.
 // Rien n'est lisible sans connexion, ni avec un compte qui n'a pas de fiche active dans « membres ».

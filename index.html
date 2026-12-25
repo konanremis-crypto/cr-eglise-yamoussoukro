@@ -117,6 +117,8 @@ tr.cat td{font:700 15px Montserrat,system-ui,sans-serif;padding-top:20px;text-al
 .rch{grid-template-columns:minmax(0,1fr) auto!important}.rch .acts{justify-content:flex-end;grid-column:auto!important;grid-row:auto!important}@media(max-width:560px){.rch{grid-template-columns:minmax(0,1fr)!important}.rch .acts{justify-content:flex-start}}
 .vise{outline:4px solid #f3c34e!important;outline-offset:2px}tr.vise{outline-offset:-4px!important}.xl tr.dg td{border-top:3px solid #f3c34e}.xl tr:not(.vide) select:has(option[value=""]:checked){background:#f3c34e40}
 
+tr.tot small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.lib{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 300px}.lib .mn{min-width:0;justify-content:flex-start;padding-left:14px;gap:6px}.lib .mn>i{font-style:normal;font-weight:600;min-width:26px}.lib .prd{justify-content:flex-start}.cols span small{display:block;font-size:12px}@media(max-width:640px){.lib{flex-basis:100%;gap:8px}.flt>.seg{width:100%}.flt>.seg button{flex:1 1 auto;padding:0 6px}}
 /* base des assemblées */
 .xb table{min-width:1660px}.xb{max-height:calc(100svh - 215px)}.xb :is(th,td):is(:nth-child(4),:nth-child(6)){min-width:180px}.xb :is(td.nbx,th:nth-child(n+8):nth-child(-n+10)){min-width:92px}.xb td.nbx input{text-align:center;font-weight:700}.xb input::placeholder{color:var(--mut);opacity:.75;font-weight:400}.xb input[aria-invalid=true]{outline:3px solid var(--red);outline-offset:-3px}.xb th small{display:block;font-weight:400}.xb .lb{min-width:250px;padding:4px 10px;white-space:normal!important}.xb .lb a{color:light-dark(#1a43b8,#b9ccff);font-weight:700;display:inline-block;padding:6px 0}.xb .lb small{display:block;line-height:1.25}.xb td button{color:inherit!important;font-weight:700}.xb tfoot td{position:sticky;bottom:0;z-index:2;background:var(--bg2)!important;border-top:2px solid var(--act);padding:8px 10px;text-align:left}.xb tfoot td.nbx{text-align:center}.xb tfoot td:nth-child(2){z-index:3}.btn.bas{border:2px solid #f3c34e}@media(max-width:640px){main:has(>.tri3) .vh p{display:none}main:has(>.tiles.home) .vh:has(+.pq){margin-bottom:8px}main:has(>.tiles.home) .btn.bas{min-height:44px;padding:0 12px}.flt .chl.pq{margin:0;width:100%}}@media(max-width:640px) and (max-height:700px){main:has(>.tiles.home):has(.pq){padding-top:4px;padding-bottom:6px}main:has(>.tiles.home):has(.pq) .chl.pq{margin-bottom:3px}main:has(>.tri3) .btn.bas{display:none}main:has(>.tiles.home) .vh:has(+.pq){margin-bottom:4px}}
 
@@ -207,11 +209,12 @@ main:has(>.deux2) .vh,.deux2 .tile>*{position:relative;z-index:2}.deux2 .tile{is
 (function () {
   'use strict';
   const CFG = {"apiKey":"AIzaSyBgnLhTsBJD1b-cYgwvwCksAtxe8wF9qYk","authDomain":"cr-eglise-yamoussoukro.firebaseapp.com","projectId":"cr-eglise-yamoussoukro","storageBucket":"cr-eglise-yamoussoukro.firebasestorage.app","messagingSenderId":"670719934741","appId":"1:670719934741:web:89cb3c270737cfef86291c"};
-  const VERSION = '30a737d79f39';
+  const VERSION = '00cd74e8f153';
   const ADMIN = { mail: 'gbangbo.konan@hydragecinternational.com', nom: 'KONAN Gbangbo Rémis' };
   const SOURCE = window.CR_SOURCE || ''; /* ouvert depuis LWS : la dernière version est lue sur GitHub */
-  const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
-  const RC = { lecteur: 'Lecteur', missionnaire: 'Missionnaire', responsable: 'Responsable' };
+  /* le droit « Secrétaire » garde son nom interne « missionnaire », pour que les comptes et les règles de la base ne changent pas */
+  const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Secrétaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
+  const RC = { lecteur: 'Lecteur', missionnaire: 'Secrétaire', responsable: 'Responsable' };
   const $ = id => document.getElementById(id);
   const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toast = t => window.CR?.toast(t), redraw = () => window.CR?.render();
@@ -754,7 +757,7 @@ const lm = m => MOIS[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
 const obj = o => o && typeof o === 'object' && !Array.isArray(o);
 const merge = (a, b) => { const r = { ...(a || {}) }; for (const k in b) r[k] = obj(b[k]) ? merge(obj(r[k]) ? r[k] : {}, b[k]) : b[k]; return r; };
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const slug = s => norm(s).replace(/ /g, '-').slice(0, 40) || 'cr';
+const slP = s => norm(s).replace(/ /g, '-'), slug = s => norm(s).replace(/ /g, '-').slice(0, 40) || 'cr';
 const sum = a => { const b = a.filter(v => v != null); return b.length ? b.reduce((x, y) => x + y, 0) : null; };
 const mean = a => { const b = a.filter(v => v != null); return b.length ? sum(b) / b.length : null; };
 const r1 = v => v == null ? null : Math.round(v * 10) / 10;
@@ -770,7 +773,7 @@ const btn = (a, t, d = '', c = '') => `<button type="button" class="btn ${c}" da
 const now = new Date(), NOWM = `${now.getFullYear()}-${p2(now.getMonth() + 1)}`;
 const jour = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
 let S = { m: NOWM, per: 'mois', et: 1, modal: null, conf: [] };
-let page = 'accueil', part = '', sub = '', db = null, dl = null, dead = false, failed = false, stale = false, down = false, msg = 'Chargement des comptes rendus…', an = null, stop = [], rejoue = false;
+let page = 'accueil', part = '', sub = '', db = null, dl = null, dead = false, failed = false, stale = false, down = false, msg = 'Chargement des comptes rendus…', an = null, an0 = null, stop = [], rejoue = false;
 const D = { unites: {}, rapports: {}, seances: {}, trims: {} }, RAW = { unites: {}, rapports: {}, seances: {}, trims: {} }, vu = {}, frais = {}, pend = {}, busy = {}, timer = {};
 const ecrit = () => window.CR_EXT ? !!CR_EXT.ecrit() : true, LECT = 'Vous n’avez que le droit de lecture.';
 const isReady = () => db && !dead && Object.keys(D).every(k => vu[k]);
@@ -834,6 +837,8 @@ const derN = (ids, ms) => (t => t ? `<p class="note"><b>Dernier effectif connu :
 const recT = (ids, ms) => { const m = finP(ms); if (!m) return ''; const l = ids.map(u => connu(u, m)).map((c, i) => [ids[i], c]).filter(([, c]) => c && c.m < m); if (!l.length) return ''; const noms = [...new Set(l.map(([u]) => deEnt(unite(u).esp) && ids.some(i => unite(i).esp !== unite(u).esp) ? infoE(unite(u).esp).n : unite(u).nom))]; return `pas encore de chiffre de fin ${lmi(m)} pour ${lst(noms)}. Le dernier effectif connu y est compté (fin ${[...new Set(l.map(([, c]) => c.m))].sort().map(lmi).join(', fin ')}).`; };
 /* total incomplet : on dit combien d'entités ont un chiffre, et lesquelles n'en ont pas */
 const couvT = (ents, ms) => { const l = ents.filter(u => agg(assE(u, ms), ms).effFin == null); return !l.length || l.length === ents.length ? '' : `ce total porte sur ${ents.length - l.length} entité${ents.length - l.length > 1 ? 's' : ''} sur ${ents.length}. Sans chiffre : ${lst(l.map(u => unite(u).nom))}.`; };
+/* entités comptées à la fin mais pas au début : leur variation n'est pas connue */
+const debT = (ents, ms) => { const l = ents.filter(u => { const a = agg(assE(u, ms), ms); return a.effFin != null && a.effAvant == null; }); return l.length ? `l’effectif au début n’est pas connu pour ${lst(l.map(u => unite(u).nom))}. ${l.length > 1 ? 'Ces entités sont comptées' : 'Cette entité est comptée'} à la fin, mais pas dans la variation.` : ''; };
 const recN = (ids, ms) => (t => t ? `<p class="note"><b>À compléter :</b> ${E(t)}</p>` : '')(recT(ids, ms));
 function full(u, m) {
   const x = rap(u, m).x || {}, o = { nouv: x.nouv ?? null, effAvant: x.effAvant ?? effEnd(u, addM(m, -1))?.n ?? null, effFin: x.effFin ?? effEnd(u, m)?.n ?? null };
@@ -853,10 +858,11 @@ const parSZ = ids => { const o = new Map(); for (const u of ids) { const k = uni
 /* début connu seulement en un chiffre pour l'entité : il sert quand la liste est complète et qu'aucune assemblée n'a le sien */
 function debutZ(ids, per, ms) {
   const o = [], g = new Map(); ids.forEach((u, i) => { const e = unite(u).esp; if (deEnt(e)) g.set(e, [...(g.get(e) || []), i]); });
-  for (const [e, l] of g) { const a = zMois(e, ms[0]).effAvant, f = sum(l.map(i => per[i].effFin)); if (a != null && l.every(i => per[i].effAvant == null) && l.length === liste(e, ms).length) o.push({ effAvant: a, effFin: null, vari: f == null ? null : f - a, nouv: null }); }
+  for (const [e, l] of g) { const a = ms.map(m => zMois(e, m).effAvant).find(v => v != null) ?? null, f = sum(l.map(i => per[i].effFin)); if (a != null && l.every(i => per[i].effAvant == null) && l.length === liste(e, ms).length) o.push({ effAvant: a, effFin: null, vari: f == null ? null : f - a, nouv: null }); }
   return o;
 }
 function agg(ids, ms) {
+  if (ms.length > 1) { const l = ms.filter(m => m <= derM()); if (l.length) ms = l; } /* un mois pas encore saisi ne donne pas d'effectif de début */
   const per = ids.map(u => { const f = ms.map(m => full(u, m)), a = f.find(x => x.effAvant != null)?.effAvant ?? null, z = f.findLast(x => x.effFin != null)?.effFin ?? null; return { effAvant: a, effFin: z, vari: a != null && z != null ? z - a : null, nouv: sum(f.map(x => x.nouv)) }; }); per.push(...debutZ(ids, per, ms));
   return Object.fromEntries(EFF.map(k => [k, sum(per.map(x => x[k]))]));
 }
@@ -874,7 +880,11 @@ const jd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y,
 const fdate = (s, o = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) => jd(s).toLocaleDateString('fr-FR', o), dc = s => s.split('-').reverse().join('/');
 const quand = a => a.fin && a.fin !== a.date ? `Du ${fdate(a.date, { day: 'numeric', month: 'long' })} au ${fdate(a.fin, { day: 'numeric', month: 'long', year: 'numeric' })}` : fdate(a.date).replace(/^./, c => c.toUpperCase());
 const nb = (n, p) => `${aff(n)} ${n > 1 ? p.pl : p.un}`;
+/* période libre, « du … au … », sur plusieurs années au besoin : S.du et S.au sont des mois ; le CR Bélier prend leurs trimestres */
+const libre = () => S.per === 'libre', suite = (a, b, pas) => { const o = []; for (let m = a; m <= b; m = addM(m, pas)) o.push(m); return o; };
+const nomLi = (a, b, f) => a === b ? f(a) : duAu(f(a), f(b)).replace(/^./, c => c.toUpperCase()), estLi = n => /^(Du |De |D’)/.test(n), pourP = n => estLi(n) ? 'la période ' + n.toLowerCase() : n.toLowerCase();
 function periode() {
+  if (libre()) return [suite(S.du, S.au, 1), nomLi(S.du, S.au, lm)];
   const y = S.m.slice(0, 4), t = Math.ceil(+S.m.slice(5) / 3);
   return S.per === 'mois' ? [[S.m], lm(S.m)] : S.per === 'trim' ? [[0, 1, 2].map(i => `${y}-${p2(t * 3 - 2 + i)}`), `${['1er', '2e', '3e', '4e'][t - 1]} trimestre ${y}`] : [MOIS.map((_, i) => `${y}-${p2(i + 1)}`), `Année ${y}`];
 }
@@ -898,10 +908,18 @@ function chS(l, un, b = bil(l)) {
     ...(b.min == null ? [] : [[p.ens ? 'Durée totale' : 'Temps de prière', duree(b.min)]]), ...(p.ens || b.vol == null ? [] : [['Volume de prière', duree(b.vol)]])];
 }
 const parS = (l, k) => { const o = new Map(); for (const z of l) { const n = String(z[1][k] || '').trim(), q = norm(n); if (q) o.set(q, [...(o.get(q) || []), z]); } return [...o.values()].sort((a, b) => b.length - a.length); };
-const tbl = (tete, lignes, o = {}) => ({ t: 'table', tete, lignes, ...o }), vs = (k, v) => v == null ? '' : k === 'vari' && v > 0 ? '+' + v : v, dv = v => v == null ? '' : duree(v);
+const tbl = (tete, lignes, o = {}) => ({ t: 'table', tete, lignes, ...o }), vs = (k, v) => v == null ? '' : k === 'vari' && v > 0 ? '+' + v : v, dv = v => v == null ? '' : duree(v), vt = v => typeof v === 'number' ? String(v).replace('.', ',') : v; /* nombre suivi d'un mot, dans une case de fichier */
+/* moyenne des effectifs, total de la variation et des nouveaux ; pas de moyenne si toutes les zones, axes ou départements n'ont pas un chiffre chaque mois */
+const couvM = (ids, L) => { const l = L.map(m => ids.filter(u => full(u, m).effFin != null)); return { ok: new Set(l.map(x => [...new Set(x.map(u => unite(u).esp))].sort().join())).size === 1, n: l.map(x => x.length) }; };
+const noteMo = (ids, ms) => { const L = ms.filter(m => m <= derM() && agg(ids, [m]).effFin != null); if (L.length < 2) return ''; const { ok, n } = couvM(ids, L), a = Math.min(...n), b = Math.max(...n); return !ok ? 'Pas de moyenne des effectifs : toutes les entités n’ont pas un chiffre chaque mois.' : a === b ? '' : `Le nombre d’assemblées ou de localités comptées va de ${a} à ${b} selon les mois.`; };
+function finMois(ids, L) {
+  const M = L.filter(m => agg(ids, [m]).effFin != null); if (M.length < 2) return []; const a = M.map(m => agg(ids, [m])), ok = couvM(ids, M).ok;
+  return [[`${ok ? 'Moyenne' : 'Total'} (${M.length} mois)`, ...EFF.map(k => { const l = a.map(x => x[k]).filter(v => v != null), tot = k === 'vari' || k === 'nouv'; return !l.length || !tot && !ok ? '' : tot ? ok ? `${vs(k, sum(l))} (total)` : vs(k, sum(l)) : r1(mean(l)); })]];
+}
+const tbMois = (ids, ms) => { const L = ms.filter(m => m <= derM() && agg(ids, [m]).effFin != null), f = finMois(ids, L); return L.length > 1 ? tbl(['Mois', ...EFF.map(q => LONG[q])], [...L.map(m => { const a = agg(ids, [m]); return [lm(m), ...EFF.map(q => vs(q, a[q]))]; }), ...f], { total: f.length > 0 }) : null; };
 function blocsPart(esp, k, ms) {
   const p = PART[k];
-  if (p.eff) { const ids = liste(esp, ms), li = (t, i, m = ms) => { const a = agg(i, m); return [t, ...EFF.map(q => vs(q, a[q]))]; }; return [tbl([infoE(esp).U, ...EFF.map(q => libE(q, ms))], [...parSZ(ids).flatMap(([k, l]) => [...l.map(u => li(unite(u).nom, [u])), ...(k ? [li('Sous-total ' + k, l)] : [])]), li('Total', ids)], { total: true }), ...(z => zVide(z) ? [] : [{ t: 'p', x: Object.keys(ZC).filter(k => z[k] != null).map(k => `${ZC[k]} : ${z[k]}`).join('\n') }])(zoneZ(esp, ms)), ...(t => t ? [{ t: 'p', x: 'À compléter : ' + t }] : [])(recT(ids, ms)), ...(t => t ? [{ t: 'p', x: 'Remarque : ' + t }] : [])(notR([esp], ms)), ...(ms.length > 1 ? [{ t: 'h', x: 'Mois par mois' }, tbl(['Mois', ...EFF.map(q => LONG[q])], ms.filter(m => m <= derM()).map(m => li(lm(m), ids, [m])))] : [])]; }
+  if (p.eff) { const ids = liste(esp, ms), li = (t, i, m = ms) => { const a = agg(i, m); return [t, ...EFF.map(q => vs(q, a[q]))]; }; return [tbl([infoE(esp).U, ...EFF.map(q => libE(q, ms))], [...parSZ(ids).flatMap(([k, l]) => [...l.map(u => li(unite(u).nom, [u])), ...(k ? [li('Sous-total ' + k, l)] : [])]), li('Total', ids)], { total: true }), ...(z => zVide(z) ? [] : [{ t: 'p', x: Object.keys(ZC).filter(k => z[k] != null).map(k => `${ZC[k]} : ${z[k]}`).join('\n') }])(zoneZ(esp, ms)), ...(t => t ? [{ t: 'p', x: 'À compléter : ' + t }] : [])(recT(ids, ms)), ...(t => t ? [{ t: 'p', x: 'Remarque : ' + t }] : [])(notR([esp], ms)), ...(ms.filter(m => m <= derM()).length > 1 ? [{ t: 'h', x: 'Mois par mois' }, tbMois(ids, ms), ...(t => t ? [{ t: 'p', x: t }] : [])(noteMo(ids, ms))].filter(Boolean) : [])]; }
   const l = seances(esp, k, ms), a = l.map(z => z[1]), tps = a.some(x => x.minutes != null), vol = !p.ens && tps, ct = Object.keys(CHT).filter(q => q === 'theme' || a.some(x => x[q])), cn = Object.keys(CHN).filter(q => a.some(x => x[q] != null)), li = a.some(x => x.lieu) && new Set(a.map(x => norm(x.lieu || ''))).size > 1, nt = a.some(x => x.note);
   const re = (t, z) => { const b = bil(z), y = z.map(x => x[1]); return [t, b.n, vs('', valS(ms.length === 1, b)), ...cn.map(q => vs('', sum(y.map(x => x[q])))), ...(tps ? [dv(b.min)] : []), ...(vol ? [dv(b.vol)] : [])]; };
   return [tbl(['Mois', 'Nombre', preS(ms.length === 1), ...cn.map(q => CHN[q]), ...(tps ? [p.ens ? 'Durée' : 'Temps de prière'] : []), ...(vol ? ['Volume'] : [])], [...ms.filter(m => m <= NOWM).map(m => re(lm(m), seances(esp, k, [m]))), re('Total', l)], { total: true }), ...(cn.length ? [{ t: 'p', x: 'Adultes, agneaux, invités et engagés : sommes des réunions.' }] : []), ...(ms.length === 1 && l.length > 1 ? [{ t: 'p', x: NOTE_P }] : []),
@@ -909,7 +927,7 @@ function blocsPart(esp, k, ms) {
 }
 function docPart(esp, k) {
   const [ms, per] = periode(), un = (e, q) => [{ t: 'titre', x: `${infoE(e).n} : ${PART[q].t}`.toUpperCase() }, { t: 'p', x: per }, ...blocsPart(e, q, ms)];
-  return { fichier: `${slug(PART[k].t)}_${deEnt(esp) ? slug(infoE(esp).n) : esp}_${slug(per)}`, paysage: true, parties: [{ nom: PART[k].t, blocs: un(esp, k) }] };
+  return { fichier: `${slug(PART[k].t)}_${deEnt(esp) ? slug(infoE(esp).n) : esp}_${slP(per)}`, paysage: true, parties: [{ nom: PART[k].t, blocs: un(esp, k) }] };
 }
 
 /* ---------- Pages ---------- */
@@ -918,17 +936,28 @@ const fil = (t, h) => `<p class="fil"><a href="#${h}"><svg viewBox="0 0 24 24" a
 const annees = () => { const y = +S.m.slice(0, 4), n = +NOWM.slice(0, 4), a = Math.min(2023, y), b = Math.max(n + 1, y); return Array.from({ length: b - a + 1 }, (_, i) => String(b - i)); };
 const choixP = (t, l, v) => `<select data-pr="${t === 'Année' ? 'an' : 'mo'}" aria-label="${t}">${l.map(([x, n]) => `<option value="${x}" ${x === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
 const nav = (_, l) => `<div class="mo mn"><button type="button" data-a="pas" data-n="-1" aria-label="${l} précédent">‹</button><span class="prd">${l === 'Année' ? '<i>Année</i>' : choixP(l === 'Mois' ? 'Mois' : 'Trimestre', l === 'Mois' ? MOIS.map((x, i) => [p2(i + 1), x]) : ['1er', '2e', '3e', '4e'].map((x, i) => [p2(i * 3 + 1), x + ' trimestre']), l === 'Mois' ? S.m.slice(5) : TM().slice(5))}${choixP('Année', annees().map(y => [y, y]), S.m.slice(0, 4))}</span><button type="button" data-a="pas" data-n="1" aria-label="${l} suivant">›</button></div>`;
-const barre = per => `<div class="flt" style="align-items:center"><div class="seg" role="group" aria-label="Période">${[['mois', 'Mois'], ['trim', 'Trimestre'], ['an', 'Année']].map(([q, t]) => `<button type="button" data-a="per" data-v="${q}" aria-pressed="${S.per === q}">${t}</button>`).join('')}</div>${nav(per, S.per === 'an' ? 'Année' : S.per === 'trim' ? 'Trimestre' : 'Mois')}</div>`;
+const PERS = { mois: 'Mois', trim: 'Trimestre', an: 'Année', libre: 'Période' };
+/* du … au … : deux dates au choix, en mois, ou en trimestres (tr) pour le CR Bélier */
+const navL = tr => { const n = +NOWM.slice(0, 4), a = Math.min(2023, +S.du.slice(0, 4)), ans = Array.from({ length: n - a + 1 }, (_, i) => String(n - i)); return `<div class="lib">${[['du', 'Du'], ['au', 'Au']].map(([k, t]) => { const v = tr ? TM(S[k]) : S[k], l = tr ? ['1er', '2e', '3e', '4e'].map((x, i) => [p2(i * 3 + 1), x + ' trimestre']) : MOIS.map((x, i) => [p2(i + 1), x]), c = (z, q, o) => `<select data-li="${k}-${z}" id="li-${k}-${z}" ${tr ? 'data-tr="1"' : ''} aria-label="${t} : ${q}">${o.map(([x, y]) => `<option value="${x}" ${x === (z === 'an' ? v.slice(0, 4) : v.slice(5)) ? 'selected' : ''}>${y}</option>`).join('')}</select>`; return `<div class="mo mn"><i>${t}</i><span class="prd">${c('mo', tr ? 'trimestre' : 'mois', l)}${c('an', 'année', ans.map(y => [y, y]))}</span></div>`; }).join('')}</div>`; };
+const barP = (l, cur, per) => `<div class="flt" style="align-items:center"><div class="seg" role="group" aria-label="Période">${l.map(q => `<button type="button" data-a="per" data-v="${q}" aria-pressed="${cur === q}">${PERS[q]}</button>`).join('')}</div>${cur === 'libre' ? navL(!l.includes('mois')) : nav(per, PERS[cur])}</div>`;
+const barre = per => barP(Object.keys(PERS), S.per, per), barT = per => barP(['trim', 'an', 'libre'], S.per === 'mois' ? 'trim' : S.per, per);
 const ICB = '<svg viewBox="0 0 48 48"><path d="M6 42h36M11 42V26h7v16M21 42V14h7v28M31 42V20h7v22"/></svg>', ICS = '<svg viewBox="0 0 48 48"><path d="M9 6h22l8 8v28H9zM31 6v8h8M16 22h16M16 29h16M16 36h9"/></svg>';
 const figs = l => `<dl class="figs quatre">${l.map(([t, v]) => `<div><dt>${t}</dt><dd class="num">${v}</dd></div>`).join('')}</dl>`;
 const barres = (l, f = aff) => { const x = Math.max(1, ...l.map(v => Math.abs(v[1] || 0))); return l.map(([t, v]) => `<div class="hb"><span>${E(t)}</span>${v ? `<i style="width:${Math.abs(v) / x * 100}%"></i>` : '<span></span>'}<b class="num">${f(v)}</b></div>`).join(''); };
-const colonnes = (l, f = aff) => { const x = Math.max(1, ...l.map(v => v || 0)); return `<div class="cols${x >= 1000 && l.length > 8 && f !== aff ? ' mil' : x >= 100 && l.filter(Boolean).length > 8 ? ' cent' : ''}">${l.map((v, i) => `<div><b>${v ? f(v) : ''}</b><i class="${v ? '' : 'z'}" style="height:${(v || 0) / x * 75}%"></i><span>${MOIS[i][0]}</span></div>`).join('')}</div>`; };
-const moisAn = () => MOIS.map((_, i) => `${S.m.slice(0, 4)}-${p2(i + 1)}`);
+const colonnes = (l, f = aff, noms = MOIS.map(x => x[0])) => { const x = Math.max(1, ...l.map(v => v || 0)); return `<div class="cols${x >= 1000 && l.length > 8 && f !== aff ? ' mil' : x >= 100 && l.filter(Boolean).length > 8 ? ' cent' : ''}">${l.map((v, i) => `<div><b>${v ? f(v) : ''}</b><i class="${v ? '' : 'z'}" style="height:${(v || 0) / x * 75}%"></i><span>${noms[i]}</span></div>`).join('')}</div>`; };
+/* colonnes d'un bilan : les 12 mois de l'année, ou la période choisie, par mois puis par trimestre au-delà d'un an */
+function colP() {
+  const y = S.m.slice(0, 4); if (!libre()) return { t: `mois par mois en ${y}`, p: `par mois en ${y}`, l: MOIS.map((x, i) => [x[0], [`${y}-${p2(i + 1)}`]]) };
+  const ms = periode()[0]; if (ms.length <= 12) return { t: 'mois par mois', p: 'par mois', l: ms.map(m => [nM(m)[0], [m]]) };
+  const ts = [...new Set(ms.map(m => TM(m)))]; return { t: 'par trimestre', p: 'par trimestre', l: ts.map(t => [`T${Math.ceil(+t.slice(5) / 3)}<small>${t.slice(2, 4)}</small>`, moisT(t).filter(m => ms.includes(m))]) };
+}
+/* un tableau des fichiers, montré tel quel à l'écran */
+const vueTb = (t, b, note = '') => b ? `<section class="sec"><h2>${t}</h2><div class="scroll"><table><thead><tr>${b.tete.map(x => `<th>${E(x)}</th>`).join('')}</tr></thead><tbody>${b.lignes.map((l, i) => `<tr${b.total && i === b.lignes.length - 1 ? ' class="tot"' : ''}>${l.map((v, j) => { const q = j ? /^(.+?) \((total|moyenne)\)$/.exec(v) : /^(.+?) \((\d+ (?:mois|trimestres?))\)$/.exec(v); return `<td>${q ? `${E(q[1])}<small>${q[2]}</small>` : v === '' ? '–' : typeof v === 'number' ? aff(v) : E(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>${note ? `<p class="mut sm" style="margin-top:8px">${note}</p>` : ''}</section>` : '';
 const envoi = d => `${btn('envoyer', 'Envoyer', d, 'pri')}`, plusB = d => btn('plus', 'Plusieurs mois', d);
 const V = {
   accueil: () => `<div class="vh"><h1>Choisissez une entrée</h1>${lienBase}</div><div class="tiles home deux2">${Object.entries(ESP).map(([k, x]) => `<a class="tile" style="--c:${x.c}" href="#${k}">${x.i}<b>${x.n}</b></a>`).join('')}<a class="tile glob" href="#global">${ICB}<b>CR global<small>Bilans et statistiques</small></b></a></div>`,
   entree: e => fil('Accueil', 'accueil') + `<div class="vh"><h1>${ESP[e].n}</h1>${lienBase}</div><div class="tiles home six">${Object.entries(PART).map(([k, p]) => `<a class="tile" style="--c:${p.c}" href="#${e}-${k}">${p.i}<b>${p.t}</b></a>`).join('')}</div>`,
-  part: (e, k) => fil(ESP[e].n, e) + `<div class="vh"><h1>${PART[k].t}</h1></div><div class="tiles home duo"><a class="tile" style="--c:${PART[k].c}" href="#${e}-${k}-saisie">${ICS}<b>Saisie</b><span>${PART[k].eff ? `Écrire les effectifs du mois, ${ESP[e].u} par ${ESP[e].u}` : `${PART[k].noter}, corriger une saisie`}</span></a><a class="tile" href="#${e}-${k}-bilan">${ICB}<b>Bilan</b><span>Voir les chiffres par mois, trimestre ou année</span></a></div>`,
+  part: (e, k) => fil(ESP[e].n, e) + `<div class="vh"><h1>${PART[k].t}</h1></div><div class="tiles home duo"><a class="tile" style="--c:${PART[k].c}" href="#${e}-${k}-saisie">${ICS}<b>Saisie</b><span>${PART[k].eff ? `Écrire les effectifs du mois, ${ESP[e].u} par ${ESP[e].u}` : `${PART[k].noter}, corriger une saisie`}</span></a><a class="tile" href="#${e}-${k}-bilan">${ICB}<b>Bilan</b><span>Voir les chiffres par mois, trimestre, année ou période</span></a></div>`,
   effectifs(e) {
     const x = infoE(e), ent = deEnt(e), l = liste(e), m = S.m, ret = Object.keys(D.unites).filter(i => unite(i).esp === e && unite(i).supprime), a = agg(l, [m]);
     const c = (u, k, t, v, n) => `<label class="f"><span>${t}</span><input class="in num" id="i-${k}-${E(u)}" inputmode="numeric" autocomplete="off" data-x="${k}" data-u="${E(u)}" value="${E(v ?? '')}">${n ? `<span class="calc">${n}</span>` : ''}</label>`;
@@ -943,20 +972,20 @@ const V = {
     return fil(p.t, `${e}-${k}`) + `<div class="vh"><div><h1>${p.t} : saisie</h1><p class="mut">${ESP[e].n}</p></div>${nav(lm(S.m), 'Mois')}</div>${btn('noter', p.noter, `data-e="${e}" data-k="${k}"`, 'pri gros phb')}${l.length > 3 ? chq('Chercher un thème, une personne, un lieu') : ''}<section class="sec"><h2>${l.length ? `${nb(cnt(l), p)} en ${lm(S.m).toLowerCase()}` : `Rien de noté en ${lm(S.m).toLowerCase()}`}</h2>${l.map(([i, a]) => `<div class="rwe" ${dq(quand(a), a.nom, a.theme, a.orateur, a.dirige, a.coord, a.lieu)}><button type="button" class="row reu" data-a="ouvrir" data-i="${E(i)}"><span><b>${E(quand(a))}</b><small>${E([a.nom, a.jour && 'Jour ' + a.jour, a.heure, a.orateur || a.dirige, a.lieu].filter(Boolean).join(' · ') || 'Lieu non renseigné')}</small><small class="${a.theme ? 'thm' : 'thv'}">${a.theme ? 'Thème : ' + E(a.theme) : 'Thème à compléter'}</small>${faux(a) ? '<small class="neg">Total à vérifier</small>' : ''}</span><span class="sm num">${a.minutes != null ? duree(a.minutes) : ''}<b>${a.presents == null ? '' : aff(a.presents) + ' présents'}</b></span><span class="sm mut">Modifier</span></button>${btn('envoyer', 'Envoyer', `data-i="${E(i)}"`)}</div>`).join('')}</section>`;
   },
   bilan(e, k) {
-    const [ms, per] = periode(), p = PART[k], y = S.m.slice(0, 4), mo = moisAn(); let c = '', der = '';
+    const [ms, per] = periode(), p = PART[k], C = colP(); let c = '', der = '';
     if (p.eff) {
-      const ids = liste(e, ms), a = agg(ids, ms); const zz = zoneZ(e, ms); der = derN(ids, ms); if (ids.length && (a.effFin != null || a.nouv != null || !zVide(zz))) c = recN(ids, ms) + notH([e], ms) + figs([...EFF.map(q => [libE(q, ms), val(q, a[q])]), ...Object.keys(ZC).filter(k => zz[k] != null).map(k => [ZC[k], aff(zz[k])])]) + `<div class="g2">${ids.length > 1 ? `<section class="card"><h2>Effectif par ${infoE(e).u}</h2>${barres(ids.map(u => [unite(u).nom, agg([u], ms).effFin]))}</section>` : ''}<section class="card"><h2>Effectif mois par mois en ${y}</h2>${colonnes(mo.map(m => agg(ids, [m]).effFin))}</section></div><section class="sec"><h2>Tableau</h2><div class="scroll"><table><thead><tr><th>${infoE(e).U}</th><th>Début</th><th>${finL(ms).replace('fin', 'Fin')}</th><th>Variation</th><th>Nouveaux</th></tr></thead><tbody>${[...parSZ(ids).flatMap(([k, l]) => [...l.map(u => [E(unite(u).nom), [u]]), ...(k ? [[E('Sous-total ' + k), l, 1]] : [])]), ['Total', ids, 1]].map(([t, i, z]) => { const b = agg(i, ms); return `<tr${z ? ' class="tot"' : ''}><td>${t}</td>${EFF.map(q => `<td>${val(q, b[q])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></section>`;
+      const ids = liste(e, ms), a = agg(ids, ms); const zz = zoneZ(e, ms); der = derN(ids, ms); if (ids.length && (a.effFin != null || a.nouv != null || !zVide(zz))) c = recN(ids, ms) + notH([e], ms) + figs([...EFF.map(q => [libE(q, ms), val(q, a[q])]), ...Object.keys(ZC).filter(k => zz[k] != null).map(k => [ZC[k], aff(zz[k])])]) + `<div class="g2">${ids.length > 1 ? `<section class="card"><h2>Effectif par ${infoE(e).u}</h2>${barres(ids.map(u => [unite(u).nom, agg([u], ms).effFin]))}</section>` : ''}<section class="card"><h2>Effectif ${C.t}</h2>${colonnes(C.l.map(z => agg(ids, z[1]).effFin), aff, C.l.map(z => z[0]))}</section></div><section class="sec"><h2>Tableau</h2><div class="scroll"><table><thead><tr><th>${infoE(e).U}</th><th>Début</th><th>${finL(ms).replace('fin', 'Fin')}</th><th>Variation</th><th>Nouveaux</th></tr></thead><tbody>${[...parSZ(ids).flatMap(([k, l]) => [...l.map(u => [E(unite(u).nom), [u]]), ...(k ? [[E('Sous-total ' + k), l, 1]] : [])]), ['Total', ids, 1]].map(([t, i, z]) => { const b = agg(i, ms); return `<tr${z ? ' class="tot"' : ''}><td>${t}</td>${EFF.map(q => `<td>${val(q, b[q])}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></section>` + vueTb('Mois par mois', ms.length > 1 && tbMois(ids, ms), noteMo(ids, ms));
     } else {
-      const l = seances(e, k, ms), b = bil(l), un = ms.length === 1, tb = (t, q, z) => z.length ? `<section class="sec"><h2>${t}</h2><div class="scroll"><table><thead><tr><th>${q}</th><th>Nombre</th><th>${preS(un)}</th></tr></thead><tbody>${z.map(([n, x]) => { const c = bil(x); return `<tr><td>${E(n)}</td><td>${c.n}</td><td>${aff(valS(un, c))}</td></tr>`; }).join('')}</tbody></table></div></section>` : '', par = q => parS(l, q).map(z => [z[0][1][q], z]);
+      const l = seances(e, k, ms), b = bil(l), un = ms.length === 1, tb = (t, q, z) => z.length ? `<section class="sec"><h2>${t}</h2><div class="scroll"><table><thead><tr><th>${q}</th><th>Nombre</th><th>${preS(un)}</th></tr></thead><tbody>${z.map(([n, x]) => { const c = bil(x); return `<tr><td>${E(n)}</td><td>${c.n}</td><td>${aff(valS(un, c))}</td></tr>`; }).join('')}${z.length > 1 ? (c => `<tr class="tot"><td>${un ? 'Total' : 'Total et moyenne'}</td><td>${c.n}</td><td>${aff(valS(un, c))}</td></tr>`)(bil(z.flatMap(x => x[1]).sort((a, b) => a[1].date < b[1].date ? 1 : -1))) : ''}</tbody></table></div></section>` : '', par = q => parS(l, q).map(z => [z[0][1][q], z]);
       if (l.length) { const li = par('lieu'), sansL = l.filter(z => !z[1].lieu), th = l.filter(z => z[1].theme), F = l.filter(z => faux(z[1]));
         c = figs(chS(l, un, b)) + (un && l.length > 1 ? `<p class="mut sm" style="margin:-14px 0 20px">${NOTE_P}</p>` : '') + (p.ens || b.vol == null ? '' : '<p class="mut sm" style="margin:-14px 0 20px">Volume de prière : temps multiplié par le nombre de présents.</p>') +
         (F.length ? `<p class="note"><b>Total à vérifier (${F.length})</b> : ${F.map(([, a]) => `${dc(a.date)}, ${aff(totS(a))} en additionnant, ${aff(a.presents)} annoncés`).join(' ; ')}.</p>` : '') +
-        `<div class="g2"><section class="card"><h2>${l.length > 15 ? 'Présents, 15 dernières réunions' : 'Présents, réunion par réunion'}</h2>${barres(l.slice(0, 15).reverse().map(([, a]) => [fdate(a.date, { day: 'numeric', month: 'short' }) + (a.heure ? ' ' + a.heure : ''), a.presents]))}</section><section class="card"><h2>${preS(un)} par mois en ${y}</h2>${colonnes(mo.map(m => valS(un, bil(seances(e, k, [m])))), v => String(Math.round(v)))}</section></div>` +
+        `<div class="g2"><section class="card"><h2>${l.length > 15 ? 'Présents, 15 dernières réunions' : 'Présents, réunion par réunion'}</h2>${barres(l.slice(0, 15).reverse().map(([, a]) => [fdate(a.date, { day: 'numeric', month: 'short' }) + (a.heure ? ' ' + a.heure : ''), a.presents]))}</section><section class="card"><h2>${preS(un)} ${C.p}</h2>${colonnes(C.l.map(z => valS(un, bil(seances(e, k, z[1])))), v => String(Math.round(v)), C.l.map(z => z[0]))}</section></div>` + (un ? '' : vueTb('Mois par mois', blocsPart(e, k, ms)[0])) +
         `<section class="sec"><h2>Thèmes abordés</h2>${th.length ? [...th].reverse().map(([, a]) => `<div class="row"><span><b>${E(a.theme)}</b><small>${E([fdate(a.date), a.orateur || a.dirige].filter(Boolean).join(' · '))}</small></span></div>`).join('') : ''}<p class="mut">${th.length === l.length ? 'Tous les thèmes sont renseignés.' : `Thème renseigné pour ${th.length} réunion${th.length > 1 ? 's' : ''} sur ${l.length}.`}</p></section>` +
         tb(nomC('nom', k).replace('Nom de la', 'Par'), 'Nom', par('nom')) + tb('Par orateur', 'Orateur', par('orateur')) + tb('Par responsable', nomC('dirige', k), par('dirige')) +
         (li.length + (sansL.length ? 1 : 0) > 1 ? tb('Par lieu', 'Lieu', [...li, ...(sansL.length ? [['Non renseigné', sansL]] : [])]) : ''); }
     }
-    return fil(deEnt(e) ? E(infoE(e).n) : p.t, deEnt(e) ? lienE(e, k, 'saisie') : lienE(e, k)) + `<div class="vh"><div><h1>${p.t} : bilan</h1><p class="mut">${E(infoE(e).n)}</p></div><div class="acts">${c ? envoi(`data-e="${e}" data-k="${k}"`) + btn('export', 'Word, PDF, Excel', `data-e="${e}" data-k="${k}"`) : ''}${plusB(`data-e="${e}" data-k="${k}"`)}</div></div>${barre(per)}${c || `<p class="empty">Rien de saisi pour ${per.toLowerCase()}. <a href="#${lienE(e, k, 'saisie')}" style="color:inherit">Aller à la saisie</a></p>`}${der}`;
+    return fil(deEnt(e) ? E(infoE(e).n) : p.t, deEnt(e) ? lienE(e, k, 'saisie') : lienE(e, k)) + `<div class="vh"><div><h1>${p.t} : bilan</h1><p class="mut">${E(infoE(e).n)}</p></div><div class="acts">${c ? envoi(`data-e="${e}" data-k="${k}"`) + btn('export', 'Word, PDF, Excel', `data-e="${e}" data-k="${k}"`) : ''}${plusB(`data-e="${e}" data-k="${k}"`)}</div></div>${barre(per)}${c || `<p class="empty">Rien de saisi pour ${pourP(per)}. <a href="#${lienE(e, k, 'saisie')}" style="color:inherit">Aller à la saisie</a></p>`}${der}`;
   }
 };
 
@@ -1000,7 +1029,7 @@ function aggT(ids, ts) {
 const NOTE_E = 'Les chiffres des écoles sont déjà comptés dans ceux des zones. Ils ne s’ajoutent pas aux totaux du Bélier : ils servent à suivre la conquête des écoles.';
 /* part des écoles dans les disciples des zones, seulement quand toutes les zones et toutes les écoles ont donné leur chiffre */
 const partE = ts => { const f = g => ents('g_' + g, ts).map(u => aggT([u], ts).dis), e = f('ecoles'), z = f('zones'); return e.length && z.length && ![...e, ...z].includes(null) && sum(z) > 0 && sum(e) <= sum(z) ? [sum(e), sum(z)] : null; };
-const perT = () => S.per === 'an' ? [anT(), `Année ${S.m.slice(0, 4)}`] : [[TM()], nomT(TM())];
+const perT = () => libre() ? [suite(TM(S.du), TM(S.au), 3), nomLi(TM(S.du), TM(S.au), nomT)] : S.per === 'an' ? [anT(), `Année ${S.m.slice(0, 4)}`] : [[TM()], nomT(TM())];
 
 function msgTrim(u, t) {
   const W = mots('u_' + u), r = trim(u, t), a = aggT([u], [t]), L = [`*BILAN TRIMESTRIEL*`, `*${gr(u).U} : ${unite(u).nom}*`, nomT(t), ...(chefs(u).length ? [`${W.resp} : ${chefs(u).join(', ')}`] : [])];
@@ -1026,8 +1055,20 @@ function blocsTrim(u, t) {
 }
 /* tableaux d'un bilan : une ligne par entité ; pour une seule entité, une ligne par trimestre */
 const tabT = (p, W = mots(p)) => [['Effectifs', [['disA', W.dis + ' au début'], ['dis', W.dis + ' à la fin'], ['disV', 'Variation'], ['ass', W.ass], ['qua', W.qua], ['quaT', W.quaT]]], ['Activités', Object.entries(W.A)], ['Jeûnes complets', [...Object.entries(JT), ['jeu', 'Total']]], ['Finances (F CFA)', [...Object.entries(FI), ['som', 'Total']]]];
-const ligT = p => { const [ts] = perT(); return p.startsWith('u_') ? anT().map(t => [nomT(t), aggT([p.slice(2)], [t]), '']) : ents(p, ts).map(u => [unite(u).nom, aggT([u], ts), u]); };
+const tsU = () => libre() ? perT()[0] : anT(); /* une seule entité : les trimestres de l'année, ou ceux de la période */
+const ligT = p => { const [ts] = perT(); return p.startsWith('u_') ? tsU().map(t => [nomT(t), aggT([p.slice(2)], [t]), '']) : ents(p, ts).map(u => [unite(u).nom, aggT([u], ts), u]); };
 const ligE = (p, ts) => p === 'belier' ? ents('g_ecoles', ts).map(u => [unite(u).nom, aggT([u], ts), u]) : [];
+/* dernière ligne des tableaux d'une seule entité, trimestre par trimestre. Ce qui s'additionne a un total ; un effectif à une date a une moyenne, jamais pour un seul trimestre.
+   Un trimestre sans saisie n'est pas compté : l'effectif de début reporté du trimestre d'avant ne suffit pas. */
+function finT(u, col) {
+  const niv = col[0][0] === 'disA', T = tsU().map(t => aggT([u], [t])).filter(a => col.some(([k]) => k !== 'disA' && a[k] != null)), n = T.length; if (!n || niv && n < 2) return null;
+  return { t: niv ? 'Moyenne' : 'Total', n: pl(n, 'trimestre'), c: col.map(([k]) => { const l = T.map(a => a[k]).filter(v => v != null), tot = !niv || k === 'disV'; return { k, v: tot ? sum(l) : r1(mean(l)), x: !l.length ? '' : niv && tot ? 'total' : l.length < n && niv ? `sur ${l.length}` : '' }; }) };
+}
+/* la somme des variations n'est pas l'écart du début à la fin quand un trimestre commence avec un autre chiffre que la fin du précédent : on le dit */
+function ruptT(u) {
+  const ts = tsU(), l = ts.map((t, i) => [t, i ? trim(u, ts[i - 1]).eff?.dis?.f : null, trim(u, t).eff?.dis?.a]).filter(([, f, a]) => f != null && a != null && a !== f); if (!l.length) return '';
+  const e = aggT([u], ts).disV; return `${l.map(([t, f, a]) => `le ${nomT(t)} commence à ${aff(a)}, alors que le trimestre d’avant finit à ${aff(f)}`).join(' ; ')}. Le total des variations ne compte pas ${l.length > 1 ? 'ces écarts' : 'cet écart'}${e == null ? '' : ` ; du début à la fin de la période, la variation est de ${vsg(e)}`}.`.replace(/^./, c => c.toUpperCase());
+}
 const cellT = (k, v) => k === 'disV' ? vsg(v) : aff(v);
 /* liste des membres d'une assemblée : l'en-tête des listes de l'église, puis les adultes et les agneaux, numérotés à la suite */
 const assT = u => { const x = unite(u); return `${infoE(x.esp).U} ${x.nom}`; }, groupeT = e => unite(e).tmp ? unite(e).nom : `${GRP[unite(e).grp].U} ${unite(e).nom}`, avecC = (n, c, v = 'à renseigner') => n ? n + (c ? `, ${c}` : '') : v;
@@ -1058,10 +1099,15 @@ function docZ(e, f) {
 }
 function docT(p) {
   if (p.startsWith('l_')) return docL(p.slice(2));
-  if (p.startsWith('m_')) return { fichier: `Effectifs_${slug(nomM(p.slice(2)))}_${slug(periode()[1])}`, paysage: true, parties: partiesM(p.slice(2)) };
+  if (p.startsWith('m_')) return { fichier: `Effectifs_${slug(nomM(p.slice(2)))}_${slP(periode()[1])}`, paysage: true, parties: partiesM(p.slice(2)) };
   const [ts, per] = perT();
-  if (p.startsWith('u_')) { const u = p.slice(2), l = ts.filter(t => garniT(u, t)); return { fichier: `CR_${slug(unite(u).nom)}_${slug(per)}`, parties: (l.length ? l : [TM()]).map(t => ({ nom: nomT(t), blocs: blocsTrim(u, t) })) }; }
-  return { fichier: `Bilan_${slug(nomP(p))}_${slug(per)}`, paysage: true, parties: [...partiesT(p), ...(p === 'belier' ? partiesT('g_ecoles') : [])] };
+  if (p.startsWith('u_')) { const u = p.slice(2), l = ts.filter(t => garniT(u, t)); return { fichier: `CR_${slug(unite(u).nom)}_${slP(per)}`, parties: [...(l.length ? l : [TM()]).map(t => ({ nom: nomT(t), blocs: blocsTrim(u, t) })), ...(l.length > 1 ? [recapT(u, l, per)] : [])] }; }
+  return { fichier: `Bilan_${slug(nomP(p))}_${slP(per)}`, paysage: true, parties: [...partiesT(p), ...(p === 'belier' ? partiesT('g_ecoles') : [])] };
+}
+/* après les CR de l'année, les mêmes tableaux qu'à l'écran : une ligne par trimestre, puis le total ou la moyenne */
+function recapT(u, l, per) {
+  const q = (k, v) => v == null ? '' : k === 'disV' ? vs('vari', v) : v;
+  return { nom: 'Récapitulatif', paysage: true, blocs: [{ t: 'titre', x: `Récapitulatif : ${unite(u).nom}`.toUpperCase() }, { t: 'p', x: per }, ...(ecole('u_' + u) ? [{ t: 'p', x: NOTE_E + '\n' + mots('u_' + u).quaD }] : []), ...tabT('u_' + u).flatMap(([h, c]) => { const f = finT(u, c); return [{ t: 'h', x: h }, tbl(['Trimestre', ...c.map(z => z[1])], [...l.map(t => { const a = aggT([u], [t]); return [nomT(t), ...c.map(([k]) => q(k, a[k]))]; }), ...(f ? [[`${f.t} (${f.n})`, ...f.c.map(z => z.x ? `${vt(q(z.k, z.v))} (${z.x})` : q(z.k, z.v))]] : [])], { total: !!f }), ...(h === 'Effectifs' && ruptT(u) ? [{ t: 'p', x: 'À savoir : ' + ruptT(u) }] : [])]; })] };
 }
 function partiesT(p) {
   const [ts, per] = perT(), ids = ents(p, ts), T = aggT(ids, ts), L = ligT(p), q = (k, v) => v == null ? '' : k === 'disV' ? vs('vari', v) : v, tx = (h, f) => { const l = ids.flatMap(u => ts.flatMap(t => f(trim(u, t)).filter(garni).map(x => [unite(u).nom, nomT(t), x]))); return l.length ? [{ t: 'h', x: h }, tbl(['Entité', 'Trimestre', 'Texte'], l, { gauche: true, larg: [22, 18, 60] })] : []; };
@@ -1092,7 +1138,7 @@ const VB = {
   },
   entite(p) {
     const u = p.slice(2), t = TM(), n = rubT(u, t).filter(Boolean).length;
-    return fil(gr(u).n, 'g_' + unite(u).grp) + `<div class="vh"><div><h1>${E(unite(u).nom)}</h1><p class="mut">${E(unite(u).dir || mots(p).un + ' à renseigner')} ${chipT(u, t)}</p></div><div class="acts">${btn('modif', 'Modifier', `data-u="${E(u)}"`)}${navT()}</div></div><div class="tiles home duo"><a class="tile" style="--c:${gr(u).c}" href="#${p}-saisie">${ICS}<b>${'Saisie'}</b><span>${n ? `${n} ${n > 1 ? 'rubriques remplies' : 'rubrique remplie'} sur 6` : 'Remplir le bilan trimestriel'}</span></a><a class="tile" href="#${p}-bilan">${ICB}<b>${'Bilan'}</b><span>Voir les chiffres par trimestre et sur l’année</span></a></div>`;
+    return fil(gr(u).n, 'g_' + unite(u).grp) + `<div class="vh"><div><h1>${E(unite(u).nom)}</h1><p class="mut">${E(unite(u).dir || mots(p).un + ' à renseigner')} ${chipT(u, t)}</p></div><div class="acts">${btn('modif', 'Modifier', `data-u="${E(u)}"`)}${navT()}</div></div><div class="tiles home duo"><a class="tile" style="--c:${gr(u).c}" href="#${p}-saisie">${ICS}<b>${'Saisie'}</b><span>${n ? `${n} ${n > 1 ? 'rubriques remplies' : 'rubrique remplie'} sur 6` : 'Remplir le bilan trimestriel'}</span></a><a class="tile" href="#${p}-bilan">${ICB}<b>${'Bilan'}</b><span>Voir les chiffres par trimestre, année ou période</span></a></div>`;
   },
   saisie(p) {
     const W = mots(p), u = p.slice(2), t = TM(), r = trim(u, t), ms = moisT(t), n = S.et, ok = rubT(u, t), c = calculs(u, t), C = (k, l, d, w, note) => champ(r, k, l, w ?? 1, d, note), a = lit(r, 'act') || {}, av = (x, y, m) => a[x] > a[y] && a[y] != null ? `<p class="note"><b>À vérifier.</b> ${m}</p>` : '';
@@ -1111,12 +1157,12 @@ const VB = {
     <div class="foot">${n > 1 ? btn('et', 'Précédent', `data-n="${n - 1}"`) : `<a class="btn" href="#${p}">Retour</a>`}<span class="sv" id="sv"></span>${n < 7 ? btn('et', 'Suivant', `data-n="${n + 1}"`, 'pri gros') : r.statut === 'termine' ? btn('finir', 'Remettre en cours', 'data-s="cours"') : btn('finir', 'Enregistrer le CR', 'data-s="termine"', 'pri gros')}</div>`;
   },
   bilan(p) {
-    const W = mots(p), [ts, per] = perT(), ids = ents(p, ts), a = aggT(ids, ts), seul = p.startsWith('u_'), L = ligT(p), muet = seul || S.per === 'an' ? [] : ids.filter(u => !garniT(u, TM())), tx = f => ids.flatMap(u => ts.flatMap(t => f(trim(u, t)).filter(garni).map(x => `<tr><td class="l"><b>${E(unite(u).nom)}</b><br><small class="mut">${nomT(t)}</small></td><td class="l" style="white-space:pre-line">${E(x)}</td></tr>`))).join(''), tem = tx(r => [r.tem?.a, r.tem?.b]), plan = tx(r => [r.plan]);
-    return (p === 'belier' ? fil('CR trimestriel Bélier', 'belier') : fil(E(nomP(p)), p)) + `<div class="vh"><div><h1>${E(p === 'belier' ? 'CR trimestriel Bélier' : nomP(p))} : bilan</h1>${seul ? `<p class="mut">${E(unite(p.slice(2)).dir || '')}</p>` : ''}</div>${btn('export', 'Word, PDF, Excel', `data-t="${E(p)}"`, 'pri')}</div><div class="flt" style="align-items:center"><div class="seg" role="group" aria-label="Période">${[['trim', 'Trimestre'], ['an', 'Année']].map(([q, t]) => `<button type="button" data-a="per" data-v="${q}" aria-pressed="${(S.per === 'an') === (q === 'an')}">${t}</button>`).join('')}</div>${nav(per, S.per === 'an' ? 'Année' : 'Trimestre')}</div>
+    const W = mots(p), [ts, per] = perT(), ids = ents(p, ts), a = aggT(ids, ts), seul = p.startsWith('u_'), L = ligT(p), muet = seul || ts.length > 1 ? [] : ids.filter(u => !garniT(u, TM())), tx = f => ids.flatMap(u => ts.flatMap(t => f(trim(u, t)).filter(garni).map(x => `<tr><td class="l"><b>${E(unite(u).nom)}</b><br><small class="mut">${nomT(t)}</small></td><td class="l" style="white-space:pre-line">${E(x)}</td></tr>`))).join(''), tem = tx(r => [r.tem?.a, r.tem?.b]), plan = tx(r => [r.plan]);
+    return (p === 'belier' ? fil('CR trimestriel Bélier', 'belier') : fil(E(nomP(p)), p)) + `<div class="vh"><div><h1>${E(p === 'belier' ? 'CR trimestriel Bélier' : nomP(p))} : bilan</h1>${seul ? `<p class="mut">${E(unite(p.slice(2)).dir || '')}</p>` : ''}</div>${btn('export', 'Word, PDF, Excel', `data-t="${E(p)}"`, 'pri')}</div>${barT(per)}
     ${figs([[W.dis, aff(a.dis)], ['Variation', vsg(a.disV)], [W.ass, aff(a.ass)], [W.qua, aff(a.qua) + (a.quaT != null ? `<small>sur ${aff(a.quaT)}</small>` : '')], ['Repentances', aff(a.rep)], ['Intégrés', aff(a.int)], ['Baptêmes', aff(a.bap)], ['Finances', argent(a.som)]])}${W.quaD ? `<p class="mut sm" style="margin:-14px 0 20px">${W.quaD}</p>` : ''}
     ${muet.length ? `<p class="note"><b>Rien de saisi pour ce trimestre (${muet.length}) :</b> ${muet.map(u => E(unite(u).nom)).join(', ')}.</p>` : ''}
     ${L.some(z => z[1].dis != null) ? `<section class="card"><h2>${W.dis} ${seul ? 'par trimestre' : 'par entité'}</h2>${barres(L.filter(z => z[1].dis != null).map(([n, b]) => [n, b.dis]))}</section>` : ''}
-    ${tabT(p).map(([h, col]) => `<section class="sec"><h2>${h}</h2><div class="scroll"><table><thead><tr><th>${seul ? 'Trimestre' : 'Entité'}</th>${col.map(z => `<th>${z[1]}</th>`).join('')}</tr></thead><tbody>${L.map(([n, b, u], i) => (p === 'belier' && (!i || unite(L[i - 1][2]).grp !== unite(u).grp) ? `<tr class="cat"><td colspan="${col.length + 1}">${GRP[unite(u).grp]?.n || 'Autres'}</td></tr>` : '') + `<tr><td>${u ? `<a href="#u_${E(u)}" style="color:inherit">${E(n)}</a>` : E(n)}</td>${col.map(([k]) => `<td>${cellT(k, b[k])}</td>`).join('')}</tr>`).join('')}${seul ? '' : `<tr class="tot"><td>${p === 'belier' ? 'Total sans les écoles' : 'Total'}</td>${col.map(([k]) => `<td>${cellT(k, a[k])}</td>`).join('')}</tr>`}${(e => e.length ? `<tr class="cat"><td colspan="${col.length + 1}">Écoles, déjà comptées dans les zones</td></tr>${e.map(([n, b, u]) => `<tr><td><a href="#u_${E(u)}" style="color:inherit">${E(n)}</a></td>${col.map(([k]) => `<td>${cellT(k, b[k])}</td>`).join('')}</tr>`).join('')}` : '')(ligE(p, ts))}</tbody></table></div></section>`).join('')}
+    ${tabT(p).map(([h, col]) => `<section class="sec"><h2>${h}</h2><div class="scroll"><table><thead><tr><th>${seul ? 'Trimestre' : 'Entité'}</th>${col.map(z => `<th>${z[1]}</th>`).join('')}</tr></thead><tbody>${L.map(([n, b, u], i) => (p === 'belier' && (!i || unite(L[i - 1][2]).grp !== unite(u).grp) ? `<tr class="cat"><td colspan="${col.length + 1}">${GRP[unite(u).grp]?.n || 'Autres'}</td></tr>` : '') + `<tr><td>${u ? `<a href="#u_${E(u)}" style="color:inherit">${E(n)}</a>` : E(n)}</td>${col.map(([k]) => `<td>${cellT(k, b[k])}</td>`).join('')}</tr>`).join('')}${seul ? (f => f ? `<tr class="tot"><td>${f.t}<small>${f.n}</small></td>${f.c.map(z => `<td>${cellT(z.k, z.v)}${z.x ? `<small>${z.x}</small>` : ''}</td>`).join('')}</tr>` : '')(finT(p.slice(2), col)) : `<tr class="tot"><td>${p === 'belier' ? 'Total sans les écoles' : 'Total'}</td>${col.map(([k]) => `<td>${cellT(k, a[k])}</td>`).join('')}</tr>`}${(e => e.length ? `<tr class="cat"><td colspan="${col.length + 1}">Écoles, déjà comptées dans les zones</td></tr>${e.map(([n, b, u]) => `<tr><td><a href="#u_${E(u)}" style="color:inherit">${E(n)}</a></td>${col.map(([k]) => `<td>${cellT(k, b[k])}</td>`).join('')}</tr>`).join('')}` : '')(ligE(p, ts))}</tbody></table></div>${seul && h === 'Effectifs' && ruptT(p.slice(2)) ? `<p class="note" style="margin-top:10px"><b>À savoir :</b> ${ruptT(p.slice(2))}</p>` : ''}</section>`).join('')}
     ${ecole(p) ? `<p class="note">${NOTE_E}</p>` : ''}${p === 'belier' ? blocE(ts) : ''}${tem ? `<section class="sec"><h2>Témoignages</h2><table><tbody>${tem}</tbody></table></section>` : ''}${plan ? `<section class="sec"><h2>Plans de conquête</h2><table><tbody>${plan}</tbody></table></section>` : ''}`;
   }
 };
@@ -1127,7 +1173,7 @@ const entsM = (p, ms) => Object.keys(D.unites).filter(i => { const x = unite(i);
 const aggM = (p, ms) => agg(entsM(p, ms).flatMap(u => assE(u, ms)), ms), nomM = p => p === 'belier' ? 'Zones, axes et départements' : GRP[p.slice(2)].n;
 function partiesM(p) {
   const [ms, per] = periode(), ids = entsM(p, ms), li = (t, a, n) => [t, n, ...EFF.map(k => vs(k, a[k]))], det = ids.flatMap(u => assE(u, ms).map(a => [unite(u).nom, unite(a).nom, ...EFF.map(k => vs(k, agg([a], ms)[k]))]));
-  return [{ nom: 'Effectifs mensuels', blocs: [{ t: 'titre', x: `Effectifs : ${nomM(p)}`.toUpperCase() }, { t: 'p', x: per }, tbl(['Entité', 'Assemblées ou localités', ...EFF.map(k => libE(k, ms))], [...ids.map(u => li(unite(u).nom, agg(assE(u, ms), ms), assE(u, ms).length)), li('Total', aggM(p, ms), sum(ids.map(u => assE(u, ms).length)))], { total: true }), ...(t => t ? [{ t: 'p', x: 'Total incomplet : ' + t }] : [])(couvT(ids, ms)), ...(t => t ? [{ t: 'p', x: 'À compléter : ' + t }] : [])(recT(ids.flatMap(u => assE(u, ms)), ms)), ...(t => t ? [{ t: 'p', x: 'Remarque : ' + t }] : [])(notR(ids.map(u => 'a_' + u), ms)), ...(l => l.length ? [{ t: 'h', x: 'Adultes, agneaux et intégrés' }, tbl(['Entité', ...Object.values(ZC)], l)] : [])(ids.map(u => [u, zoneZ('a_' + u, ms)]).filter(x => !zVide(x[1])).map(([u, z]) => [unite(u).nom, ...Object.keys(ZC).map(k => vs('', z[k]))])), ...(det.length ? [{ t: 'h', x: 'Détail' }, tbl(['Entité', 'Assemblée ou localité', ...EFF.map(k => libE(k, ms))], det)] : [])] }];
+  return [{ nom: 'Effectifs mensuels', blocs: [{ t: 'titre', x: `Effectifs : ${nomM(p)}`.toUpperCase() }, { t: 'p', x: per }, tbl(['Entité', 'Assemblées ou localités', ...EFF.map(k => libE(k, ms))], [...ids.map(u => li(unite(u).nom, agg(assE(u, ms), ms), assE(u, ms).length)), li('Total', aggM(p, ms), sum(ids.map(u => assE(u, ms).length)))], { total: true }), ...(t => t ? [{ t: 'p', x: 'Total incomplet : ' + t }] : [])(couvT(ids, ms)), ...(t => t ? [{ t: 'p', x: 'Début incomplet : ' + t }] : [])(debT(ids, ms)), ...(t => t ? [{ t: 'p', x: 'À compléter : ' + t }] : [])(recT(ids.flatMap(u => assE(u, ms)), ms)), ...(t => t ? [{ t: 'p', x: 'Remarque : ' + t }] : [])(notR(ids.map(u => 'a_' + u), ms)), ...((b, t) => b ? [{ t: 'h', x: 'Mois par mois' }, b, ...(t ? [{ t: 'p', x: t }] : [])] : [])(ms.length > 1 && tbMois(ids.flatMap(u => assE(u, ms)), ms), noteMo(ids.flatMap(u => assE(u, ms)), ms)), ...(l => l.length ? [{ t: 'h', x: 'Adultes, agneaux et intégrés' }, tbl(['Entité', ...Object.values(ZC)], [...l, ['Total', ...Object.keys(ZC).map((k, i) => vs('', sum(l.map(x => x[i + 1] === '' ? null : x[i + 1]))))]], { total: true })] : [])(ids.map(u => [u, zoneZ('a_' + u, ms)]).filter(x => !zVide(x[1])).map(([u, z]) => [unite(u).nom, ...Object.keys(ZC).map(k => vs('', z[k]))])), ...(det.length ? [{ t: 'h', x: 'Détail' }, tbl(['Entité', 'Assemblée ou localité', ...EFF.map(k => libE(k, ms))], [...det, li('Total', aggM(p, ms), det.length)], { total: true })] : [])] }];
 }
 function msgM(p) {
   const [ms, per] = periode(), ids = entsM(p, ms), a = aggM(p, ms);
@@ -1144,9 +1190,9 @@ function vueM(p) {
 }
 function vueMB(p) {
   const [ms, per] = periode(), ids = entsM(p, ms), a = aggM(p, ms), li = (t, i, c = '') => { const b = agg(i, ms); return `<tr${c}><td>${t}</td>${EFF.map(q => `<td>${val(q, b[q])}</td>`).join('')}</tr>`; }, tous = l => l.flatMap(u => assE(u, ms));
-  const c = a.effFin == null && a.nouv == null ? '' : (t => t ? `<p class="note"><b>Total incomplet :</b> ${E(t)}</p>` : '')(couvT(ids, ms)) + recN(tous(ids), ms) + notH(ids.map(u => 'a_' + u), ms) + figs(EFF.map(q => [libE(q, ms), val(q, a[q])])) + `<div class="g2"><section class="card"><h2>${p === 'belier' ? 'Effectif par groupe' : `Effectif par ${GRP[p.slice(2)].u}`}</h2>${barres(p === 'belier' ? ORDM.map(g => [GRP[g].n, aggM('g_' + g, ms).effFin]) : ids.map(u => [unite(u).nom, agg(assE(u, ms), ms).effFin]))}</section><section class="card"><h2>Effectif mois par mois en ${S.m.slice(0, 4)}</h2>${colonnes(moisAn().map(m => aggM(p, [m]).effFin))}</section></div>
-    ${ORDM.map(g => [g, ids.filter(u => unite(u).grp === g)]).filter(z => z[1].length).map(([g, l]) => `<section class="sec"><h2>${GRP[g].n}</h2><div class="scroll"><table><thead><tr><th>${GRP[g].U}</th><th>Début</th><th>${finL(ms).replace('fin', 'Fin')}</th><th>Variation</th><th>Nouveaux</th></tr></thead><tbody>${l.map(u => li(`<a href="#u_${E(u)}-moisbilan" style="color:inherit">${E(unite(u).nom)}</a>`, assE(u, ms))).join('')}${li('Total', tous(l), ' class="tot"')}</tbody></table></div></section>`).join('')}`;
-  return fil(p === 'belier' ? PART.effectifs.t : nomM(p), p === 'belier' ? 'eglise-effectifs' : lienM(p)) + `<div class="vh"><div><h1>${p === 'belier' ? 'Effectifs' : nomM(p)} : bilan</h1><p class="mut">${p === 'belier' ? nomM(p) : 'Effectifs mensuels par assemblée'}</p></div><div class="acts">${c ? envoi(`data-g="${p}"`) + btn('export', 'Word, PDF, Excel', `data-t="m_${p}"`) : ''}${plusB(`data-t="m_${p}"`)}</div></div>${barre(per)}${c || `<p class="empty">Rien de saisi pour ${per.toLowerCase()}. <a href="#${lienM(p)}" style="color:inherit">Aller à la saisie</a></p>${derN(tous(ids), ms)}`}`;
+  const c = a.effFin == null && a.nouv == null ? '' : (t => t ? `<p class="note"><b>Total incomplet :</b> ${E(t)}</p>` : '')(couvT(ids, ms)) + (t => t ? `<p class="note"><b>Début incomplet :</b> ${E(t)}</p>` : '')(debT(ids, ms)) + recN(tous(ids), ms) + notH(ids.map(u => 'a_' + u), ms) + figs(EFF.map(q => [libE(q, ms), val(q, a[q])])) + `<div class="g2"><section class="card"><h2>${p === 'belier' ? 'Effectif par groupe' : `Effectif par ${GRP[p.slice(2)].u}`}</h2>${barres(p === 'belier' ? ORDM.map(g => [GRP[g].n, aggM('g_' + g, ms).effFin]) : ids.map(u => [unite(u).nom, agg(assE(u, ms), ms).effFin]))}</section><section class="card"><h2>Effectif ${colP().t}</h2>${colonnes(colP().l.map(z => aggM(p, z[1]).effFin), aff, colP().l.map(z => z[0]))}</section></div>
+    ${ORDM.map(g => [g, ids.filter(u => unite(u).grp === g)]).filter(z => z[1].length).map(([g, l]) => `<section class="sec"><h2>${GRP[g].n}</h2><div class="scroll"><table><thead><tr><th>${GRP[g].U}</th><th>Début</th><th>${finL(ms).replace('fin', 'Fin')}</th><th>Variation</th><th>Nouveaux</th></tr></thead><tbody>${l.map(u => li(`<a href="#u_${E(u)}-moisbilan" style="color:inherit">${E(unite(u).nom)}</a>`, assE(u, ms))).join('')}${li('Total', tous(l), ' class="tot"')}</tbody></table></div></section>`).join('')}${vueTb('Mois par mois', ms.length > 1 && tbMois(tous(ids), ms), noteMo(tous(ids), ms))}`;
+  return fil(p === 'belier' ? PART.effectifs.t : nomM(p), p === 'belier' ? 'eglise-effectifs' : lienM(p)) + `<div class="vh"><div><h1>${p === 'belier' ? 'Effectifs' : nomM(p)} : bilan</h1><p class="mut">${p === 'belier' ? nomM(p) : 'Effectifs mensuels par assemblée'}</p></div><div class="acts">${c ? envoi(`data-g="${p}"`) + btn('export', 'Word, PDF, Excel', `data-t="m_${p}"`) : ''}${plusB(`data-t="m_${p}"`)}</div></div>${barre(per)}${c || `<p class="empty">Rien de saisi pour ${pourP(per)}. <a href="#${lienM(p)}" style="color:inherit">Aller à la saisie</a></p>${derN(tous(ids), ms)}`}`;
 }
 /* ---------- Base des assemblées : une page par zone, axe ou département ----------
    Rien n'est saisi deux fois : les noms et contacts sont ceux des assemblées (« unites »), les chiffres ceux des effectifs du mois (« rapports »), les listes celles des membres. */
@@ -1228,17 +1274,18 @@ const fG = (q, x, signe) => { const v = nG(x); if (v == null) return '–'; cons
 const eG = (q, e) => e == null ? '–' : q.f === 'p' ? `${e < 0 ? '-' : e > 0 ? '+' : ''}${aff(r1(Math.abs(e) * 100))} point${Math.abs(e) >= .02 ? 's' : ''}` : e === 0 ? 'Stable' : fG(q, e, 1);
 /* une période décalée de n fois sa longueur ; le CR Bélier va par trimestre */
 function perG(d, n = 0, m0 = S.m) {
+  if (libre()) { const tr = d === 'belier', b = x => addM(tr ? TM(x) : x, n), l = suite(b(S.du), b(S.au), tr ? 3 : 1); return { ms: tr ? l.flatMap(moisT) : l, ts: tr ? l : [...new Set(l.map(m => TM(m)))], n: nomLi(l[0], l.at(-1), tr ? nomT : lm) }; } /* ici n compte des mois */
   const an = S.per === 'an', tr = !an && (d === 'belier' || S.per === 'trim'), m = addM(m0, n * (an ? 12 : tr ? 3 : 1)), y = m.slice(0, 4), t = TM(m);
   const ms = an ? MOIS.map((_, i) => `${y}-${p2(i + 1)}`) : tr ? moisT(t) : [m];
   return { ms, ts: an ? [1, 4, 7, 10].map(i => `${y}-${p2(i)}`) : [t], n: an ? `Année ${y}` : tr ? nomT(t) : lm(m) };
 }
-const cmpG = d => perG(d, S.per === 'an' || G().cmp === 'prec' ? -1 : S.per === 'trim' || d === 'belier' ? -4 : -12);
+const cmpG = d => libre() ? (n => perG(d, G().cmp === 'prec' || n > 12 ? -n : -12))(perG(d).ms.length) : perG(d, S.per === 'an' || G().cmp === 'prec' ? -1 : S.per === 'trim' || d === 'belier' ? -4 : -12);
 const perimG = d => { const p = G().p; return d === 'vie' ? 'belier' : d === 'eff' && ecole(p) ? 'belier' : p.startsWith('u_') && !D.unites[p.slice(2)] ? 'belier' : p; };
 function ligG(d, p, P) {
   if (d === 'vie') return Object.keys(PART).filter(k => !PART[k].eff); const u = p.slice(2);
   if (d === 'eff') return p.startsWith('u_') ? assE(u, P.ms) : entsM(p, P.ms); return p.startsWith('u_') ? [u] : ents(p, P.ts);
 }
-const auP = n => /^\d/.test(n) ? 'au ' + n : /^Année/.test(n) ? 'à l’' + n.toLowerCase() : 'à ' + n.toLowerCase();
+const auP = n => estLi(n) ? 'à la période ' + n.toLowerCase() : /^\d/.test(n) ? 'au ' + n : /^Année/.test(n) ? 'à l’' + n.toLowerCase() : 'à ' + n.toLowerCase();
 const nomLG = (d, i) => d === 'vie' ? PART[i].t : unite(i).nom, unG = (d, p) => d === 'vie' ? 'sous-partie' : p.startsWith('u_') ? d === 'eff' ? infoE('a_' + p.slice(2)).u : 'entité' : p === 'belier' ? 'entité' : GRP[p.slice(2)].u;
 const saisiG = (d, i, P) => d === 'vie' ? vieG(i, P).length > 0 : d === 'eff' ? (assG(i) || assE(i, P.ms)).some(a => P.ms.some(m => aEff(a, m))) : P.ts.some(t => garniT(i, t));
 /* l'effectif reconduit ne sert de comparaison que s'il a déjà été saisi une fois, ce que garantit effEnd */
@@ -1251,7 +1298,8 @@ function calG(d, p, k, P = perG(d), C = cmpG(d)) {
 }
 /* évolution : 12 mois, ou 8 trimestres pour le Bélier et pour le choix « Trimestre », dans les années lues */
 function evoG(d, p, k) {
-  const q = indG(d, p)[k], y = +S.m.slice(0, 4), tr = d === 'belier' || S.per !== 'mois', out = [];
+  const q = indG(d, p)[k], y = +S.m.slice(0, 4), tr = d === 'belier' || (libre() ? S.du < addM(S.au, -12) : S.per !== 'mois'), out = [];
+  if (libre()) { const l = perG(d)[tr ? 'ts' : 'ms'].filter(m => m <= NOWM), der = m => l.length ? l : [m]; return der(TM()).map(m => { const P = { ms: tr ? moisT(m).filter(x => d === 'belier' || (x >= S.du && x <= S.au)) : [m], ts: [TM(m)] }; return { c: tr ? `T${Math.ceil(+m.slice(5) / 3)}` : nM(m).slice(0, 1), y: m.slice(0, 4), n: tr ? nomT(m) : lm(m), v: totG(ligG(d, p, P).map(i => q.v(i, P))) }; }); }
   for (let n = tr ? -7 : -11; n <= 0; n++) {
     const fin = S.per === 'an' ? `${y}-12` : S.m, m = addM(fin, n * (tr ? 3 : 1)), t = TM(m); if (+m.slice(0, 4) < y - 1 || (tr ? t : m) > NOWM) continue;
     const P = { ms: tr ? moisT(t) : [m], ts: [t] }; out.push({ c: tr ? `T${Math.ceil(+m.slice(5) / 3)}` : MOIS[+m.slice(5) - 1].slice(0, 1), y: m.slice(0, 4), n: tr ? nomT(t) + (d === 'eff' && k !== 'nouv' && finP(P.ms) && finP(P.ms) !== P.ms[2] ? ` (${finL(P.ms)})` : '') : lm(m), v: totG(ligG(d, p, P).map(i => q.v(i, P))) });
@@ -1299,13 +1347,12 @@ function vueG() {
   const g = G(), d = g.d, p = perimG(d), P = perG(d), C = cmpG(d), I = indG(d, p), k = cleG(d, p), X = calG(d, p, k, P, C), R = retG(d, p), cl = triG(X.l), vide = !R.length;
   const sel = (id, l, o, v) => `<label class="f"><span>${l}</span><select class="in" id="g-${id}" data-gs="${id}">${o.map(([a, b]) => Array.isArray(b) ? `<optgroup label="${E(a)}">${b.map(([x, y]) => `<option value="${E(x)}" ${x === v ? 'selected' : ''}>${E(y)}</option>`).join('')}</optgroup>` : `<option value="${E(a)}" ${a === v ? 'selected' : ''}>${E(b)}</option>`).join('')}</select></label>`;
   const grs = Object.keys(GRP).filter(x => d === 'belier' || x !== 'ecoles'), lu = x => d === 'belier' ? ents('g_' + x, P.ts) : entsM('g_' + x, P.ms), perim = [['Ensemble', [['belier', nomPG(d, 'belier')], ...grs.map(x => ['g_' + x, GRP[x].n])]], ...grs.map(x => [GRP[x].n, lu(x).map(i => ['u_' + i, unite(i).nom])])];
-  const segs = d === 'belier' ? [['trim', 'Trimestre'], ['an', 'Année']] : [['mois', 'Mois'], ['trim', 'Trimestre'], ['an', 'Année']], cur = d === 'belier' && S.per !== 'an' ? 'trim' : S.per;
   const coche = (n, o, t) => `<label class="gch"><input type="checkbox" data-gc="${n}" value="${o}" ${g[n].includes(o) ? 'checked' : ''}><span>${t}</span></label>`;
   return fil('Accueil', 'accueil') + `<div class="vh"><div><h1>CR global</h1><p class="mut">Choisissez, comparez, puis générez votre bilan.</p></div></div>
   <div class="gdom" role="group" aria-label="Domaine">${Object.entries(DOMG).map(([x, [n, s]]) => `<button type="button" data-a="gdom" data-v="${x}" aria-pressed="${x === d}"><b>${n}</b><small>${s}</small></button>`).join('')}</div>
-  <div class="flt" style="align-items:center"><div class="seg" role="group" aria-label="Période">${segs.map(([q, t]) => `<button type="button" data-a="per" data-v="${q}" aria-pressed="${cur === q}">${t}</button>`).join('')}</div>${nav(P.n, S.per === 'an' ? 'Année' : cur === 'trim' ? 'Trimestre' : 'Mois')}</div>
-  <div class="flt">${d === 'vie' ? '' : sel('p', d === 'belier' ? 'Zone, école, axe ou département' : 'Zone, axe ou département', perim, p)}${S.per === 'an' ? '' : sel('cmp', 'Comparer avec', [['prec', 'Période précédente'], ['an', 'Même période, un an avant']], g.cmp)}</div>
-  ${d === 'belier' && ecole(p) ? `<p class="note">${NOTE_E}</p>` : ''}${vide ? `<p class="empty" style="margin-bottom:16px">Rien de saisi pour ${/^Année/.test(P.n) ? 'l’' : /^\d/.test(P.n) ? 'le ' : ''}${P.n.toLowerCase()} : ${E(nomPG(d, p))}. <a href="#${d === 'belier' ? 'belier' : d === 'eff' ? 'eglise-effectifs' : 'eglise'}" style="color:inherit">Aller à la saisie</a></p>${d === 'eff' ? derN(ligG(d, p, P).flatMap(i => assG(i) || assE(i, P.ms)), P.ms) : ''}` : `${d === 'eff' ? recN(ligG(d, p, P).flatMap(i => assG(i) || assE(i, P.ms)), P.ms) : ''}
+  ${d === 'belier' ? barT(P.n) : barre(P.n)}
+  <div class="flt">${d === 'vie' ? '' : sel('p', d === 'belier' ? 'Zone, école, axe ou département' : 'Zone, axe ou département', perim, p)}${S.per === 'an' || libre() && P.ms.length > 12 ? '' : sel('cmp', 'Comparer avec', [['prec', 'Période précédente'], ['an', 'Même période, un an avant']], g.cmp)}</div>
+  ${d === 'belier' && ecole(p) ? `<p class="note">${NOTE_E}</p>` : ''}${vide ? `<p class="empty" style="margin-bottom:16px">Rien de saisi pour ${/^Année/.test(P.n) ? 'l’' : /^\d/.test(P.n) ? 'le ' : ''}${pourP(P.n)} : ${E(nomPG(d, p))}. <a href="#${d === 'belier' ? 'belier' : d === 'eff' ? 'eglise-effectifs' : 'eglise'}" style="color:inherit">Aller à la saisie</a></p>${d === 'eff' ? derN(ligG(d, p, P).flatMap(i => assG(i) || assE(i, P.ms)), P.ms) : ''}` : `${d === 'eff' ? recN(ligG(d, p, P).flatMap(i => assG(i) || assE(i, P.ms)), P.ms) : ''}
   <section class="card gret"><h2>À retenir</h2><ul>${R.map(([t, x]) => `<li>${t ? `<b class="gt ${t.startsWith('À') ? 'av' : ''}">${t}</b> ` : ''}${E(x)}</li>`).join('')}</ul></section>
   <h2>Chiffres clés</h2>${`<dl class="figs quatre">${Object.entries(I).filter(z => z[1].c).map(([x, q]) => { const z = calG(d, p, x, P, C); return d === 'vie' && z.A == null && z.B == null ? '' : `<div><dt>${E(q.td || q.t)}</dt><dd class="num">${fG(q, z.A)}<small>${z.e == null ? 'Pas de comparaison' : `${eG(q, z.e)}${z.r == null || !z.e ? '' : ` (${z.r > 0 ? '+' : '-'}${aff(r1(Math.abs(z.r) * 100))} %)`}`}</small></dd></div>`; }).join('')}</dl>`}<p class="mut sm" style="margin:-14px 0 22px">Écarts par rapport ${auP(C.n)}${d === 'vie' ? '' : ', seulement sur ce qui a été saisi aux deux périodes'}.</p>
   <section class="card"><h2>Explorer un chiffre</h2>${sel('k', 'Indicateur', Object.entries(I).map(([x, q]) => [x, q.t]), k)}<div class="g2" style="margin-top:18px"><div><h3>Évolution</h3>${evolG(X.q, evoG(d, p, k))}</div><div><h3>${cl.length > 1 ? `Classement par ${unG(d, p)}` : 'Chiffre de la période'}</h3>${cl.length ? classG(X.q, cl) : '<p class="mut">Aucun chiffre pour cet indicateur.</p>'}</div></div>
@@ -1325,7 +1372,7 @@ function docG(quoi = partsG(), sec = G().sec) {
     if (ok('detail')) { const l = ligG(d, p, P); blocs.push({ t: 'h', x: `Détail par ${unG(d, p)}` }, tbl([unG(d, p).replace(/^./, x => x.toUpperCase()), ...cles.map(z => z[1].td || z[1].t)], [...l.map(i => [nomLG(d, i), ...cles.map(([, q]) => nbX(q, q.v(i, P)))]).filter(x => x.slice(1).some(y => y !== '')), [p === 'belier' && d === 'belier' ? 'Total sans les écoles' : 'Total', ...cles.map(([, q]) => nbX(q, totG(l.map(i => q.v(i, P)))))]], { total: true })); }
     return { nom: titG(d, p), blocs };
   });
-  return { fichier: `Bilan_Bélier_${slug(perG(choixG().length === 1 ? choixG()[0] : 'eff').n)}`, paysage: true, parties };
+  return { fichier: `Bilan_Bélier_${slP(perG(choixG().length === 1 ? choixG()[0] : 'eff').n)}`, paysage: true, parties };
 }
 function msgG() {
   const ok = x => G().sec.includes(x);
@@ -1383,6 +1430,8 @@ function recap(x, L) {
   /* une ligne par entité, une colonne par mois */
   const croise = (h, tete, l, q, somme = 1) => { const R = l.map(i => [i, Ps.map(P => q.v(i, P))]).filter(z => z[1].some(v => nG(v) != null)); if (!R.length) return []; const T = Ps.map((_, j) => totG(R.map(z => z[1][j]))), fl = v => { const h = v.filter(y => nG(y) != null); return h.length < 2 && q.st ? '' : q.st ? val('vari', nG(h.at(-1)) - nG(h[0])) : num(q, nG(totG(h))); }, D2 = dix(Ps.map((_, j) => j));
     return D2.flatMap((js, n) => { const fin = n === D2.length - 1, li = (t, v, der = 1) => [t, ...js.map(j => num(q, nG(v[j]))), ...(fin ? [der ? fl(v) : ''] : [])]; return [titre(h, n, D2.length), tbl([tete, ...js.map(j => Ps[j].n), ...(fin ? [q.st ? 'Évolution' : 'Total'] : [])], [...R.map(([i, v]) => li(nomLG(d, i), v)), ...(R.length > 1 && somme ? [li(bel && p === 'belier' ? 'Total sans les écoles' : 'Total', T, !q.st)] : [])], { total: R.length > 1 && !!somme })]; }); };
+  /* dernière ligne : total de ce qui s'additionne, moyenne des effectifs et des taux ; l'autre genre est écrit dans la case */
+  const vz = K.some(z => z.q.st && z.q.c && !z.q.col && S1.find(o => o.q === z.q)?.varie), finC = z => { const q = z.q, h = z.l.map(y => y.v).filter(v => nG(v) != null); if (!h.length) return ''; const niv = !!q.st || Array.isArray(h[0]), T = totG(h); if (niv && (h.length < 2 || q.st && d !== 'vie' && vz)) return ''; const v = num(q, !niv ? T : Array.isArray(T) ? nG(T) : ['h', 'F'].includes(q.f) ? Math.round(sum(h) / h.length) : sum(h) / h.length); return niv === (d === 'eff') ? v : `${vt(v)} (${niv ? 'moyenne' : 'total'})`; };
   const ligs = f => [...new Set(Ps.flatMap(f))], cles = K.filter(z => z.q.c || z.q.col), blocs = [], deux = Ps.length > 1, notes = [];
   if (non.length) notes.push(`Rien de saisi : ${non.map(P => P.n.toLowerCase()).join(', ')}.`);
   if (deux) {
@@ -1394,7 +1443,7 @@ function recap(x, L) {
     if (d === 'eff' && Ps.some(P => recT(ass(P), P.ms))) notes.push('Certains chiffres sont repris d’un mois précédent, faute de saisie : voir « À compléter » dans le mois concerné.');
     if (bel && S1.some(part)) notes.push('L’évolution ne compare que les entités qui ont un chiffre au premier et au dernier trimestre.');
     if (d === 'vie') notes.push(NOTE_P); if (S1.some(o => o.moy != null)) notes.push(`Les moyennes sont calculées sur les ${bel ? 'trimestres' : 'mois'} qui ont un chiffre.`);
-    dix(cles).forEach((c, i, a) => blocs.push(titre(bel ? 'Trimestre par trimestre' : 'Mois par mois', i, a.length), tbl([bel ? 'Trimestre' : 'Mois', ...c.map(z => nomI(z.q))], Ps.map((P, j) => [P.n, ...c.map(z => num(z.q, nG(z.l[j].v)))]))));
+    dix(cles).forEach((c, i, a) => blocs.push(titre(bel ? 'Trimestre par trimestre' : 'Mois par mois', i, a.length), tbl([bel ? 'Trimestre' : 'Mois', ...c.map(z => nomI(z.q))], [...Ps.map((P, j) => [P.n, ...c.map(z => num(z.q, nG(z.l[j].v)))]), [`${d === 'eff' ? 'Moyenne' : 'Total'} (${Ps.length} ${bel && Ps.length > 1 ? 'trimestres' : un})`, ...c.map(z => finC(z))]], { total: true })));
     blocs.push({ t: 'h', x: 'Totaux et statistiques' }, tbl(['Indicateur', 'Total', `Moyenne par ${un}`, 'Plus haut', 'Plus bas', `Évolution, ${duAu(Ps[0].n, Ps.at(-1).n)}`], S1.filter(o => o.tot != null || o.moy != null || o.e != null).map(o => [nomI(o.q), num(o.q, nG(o.tot)), o.moy == null ? '' : num(o.q, ['h', 'F'].includes(o.q.f) ? Math.round(o.moy) : o.moy), ext(o, o.haut), ext(o, o.bas), evo(o) + (o.e != null && (o.de !== Ps[0].n || o.au !== Ps.at(-1).n) ? `, ${duAu(o.de, o.au)}` : '')]), { larg: [22, 12, 14, 18, 18, 16] }));
     if (d === 'eff') blocs.push(...(p.startsWith('u_') ? croise('Effectif par assemblée', infoE('a_' + p.slice(2)).U, ligs(P => ass(P)), I.fin) : croise('Effectif par entité', 'Entité', ligs(lig), I.fin)));
     else if (d === 'vie' && !x.k) blocs.push(...croise('Réunions par sous-partie', 'Sous-partie', ligs(lig), I.n), ...croise('Présences par sous-partie', 'Sous-partie', ligs(lig), I.moy));
@@ -1492,7 +1541,7 @@ const ligneL = (i, r, x, c = '') => `<tr data-r="${r}" class="${x ? c : 'vide'}"
 const blancs = (n, i) => Array.from({ length: n }, (_, j) => ligneL(i + j + 1, idL())).join('');
 function vueL(u) {
   const x = D.unites[u], e = x?.esp, retour = x && deEnt(e) ? [infoE(e).n, lienE(e, 'effectifs', 'saisie')] : ['Accueil', 'accueil'];
-  if (!x || !aMembres()) return fil(...retour) + `<p class="empty">${x ? 'La liste des membres est réservée aux missionnaires et aux responsables.' : 'Cette assemblée n’existe plus.'}</p>`;
+  if (!x || !aMembres()) return fil(...retour) + `<p class="empty">${x ? 'La liste des membres est réservée aux secrétaires et aux responsables.' : 'Cette assemblée n’existe plus.'}</p>`;
   const l = lignesM(u);
   return fil(...retour) + `<div class="vh"><div><h1>Membres : ${E(x.nom)}</h1><p class="mut" id="lr">${resuL(u)}</p></div>${l.length > 5 ? `<label class="chl">${LOUPE}<input type="search" id="lq" placeholder="Chercher une personne" aria-label="Chercher une personne dans la liste" autocomplete="off" value="${E(S.lq || '')}"></label>` : ''}</div>${l.length ? `<div class="flt" style="align-items:center;margin-bottom:12px"><b>Télécharger la liste</b><div class="acts">${[['docx', 'Word'], ['xlsx', 'Excel'], ['pdf', 'PDF']].map(([f, t]) => btn('listf', t, `data-f="${f}" data-u="${E(u)}"`, f === 'docx' ? 'pri' : '')).join('')}</div></div>` : ''}
 <div class="scroll xl"><table><thead><tr><th>N°</th>${LC.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody id="xl" data-u="l_${E(u)}">${l.map(([r, y], i) => ligneL(i + 1, r, y, i && rangL(y) !== rangL(l[i - 1][1]) ? 'dg' : '')).join('')}${blancs(l.length ? 3 : 8, l.length)}</tbody></table></div><div class="acts">${btn('plusl', '+ Ajouter des lignes')}</div><p class="mut" style="margin-top:12px">Écrivez dans les cases, tout s’enregistre seul. Vous pouvez aussi copier des lignes dans Excel et les coller ici, dans la première case voulue. La liste se classe seule après la saisie : adultes, puis agneaux, de A à Z. Cette liste ne change pas l’effectif du mois.</p>`;
@@ -1554,8 +1603,8 @@ const A = {
   pasb: d => A.moisb(addM(mB(), +d.n)), moisb(m) { S.mb = m; if (!vuAn(m)) { S.m = m; ecouter(); } render(1); },
   rgo(d) { location.hash = d.h; if (d.c) setTimeout(() => viser($(d.c)), 80); },
   menu: () => $('shell').classList.toggle('open'), retry: () => { failed = false; flushAll(); sync(); }, fermer: () => { modal(null); render(1); }, annuler: () => { const f = tF; $('toast').textContent = ''; f?.(); },
-  aumois(d) { S.m = d.m; ecouter(); render(1); },
-  pas(d) { S.m = addM(S.m, +d.n * (page === 'global' ? S.per === 'an' ? 12 : S.per === 'trim' || G().d === 'belier' ? 3 : 1 : estB() && !sub.startsWith('mois') ? sub === 'bilan' && S.per === 'an' ? 12 : 3 : sub === 'saisie' || (sub === 'mois' && page.startsWith('u_')) || S.per === 'mois' ? 1 : S.per === 'trim' ? 3 : 12)); ecouter(); render(1); }, per(d) { S.per = d.v; render(1); },
+  aumois(d) { S.m = d.m; if (libre()) S.per = 'mois'; ecouter(); render(1); },
+  pas(d) { S.m = addM(S.m, +d.n * (page === 'global' ? S.per === 'an' ? 12 : S.per === 'trim' || G().d === 'belier' ? 3 : 1 : estB() && !sub.startsWith('mois') ? sub === 'bilan' && S.per === 'an' ? 12 : 3 : sub === 'saisie' || (sub === 'mois' && page.startsWith('u_')) || S.per === 'mois' ? 1 : S.per === 'trim' ? 3 : 12)); ecouter(); render(1); }, per(d) { S.per = d.v; if (libre() && !S.du) { const y = S.m.slice(0, 4); S.du = `${y}-01`; S.au = S.m.slice(0, 4) < NOWM.slice(0, 4) ? `${y}-12` : NOWM; if (S.du > S.au) S.du = S.au; } ecouter(); render(1); },
   ajout: d => modal({ k: 'ajout', e: d.e, v: {} }), modif: d => modal({ k: 'modif', u: d.u, v: Object.fromEntries(['nom', 'dir', 'contact', ...(deEnt(unite(d.u).esp) ? ['sz', 'nba', 'esp', 'tres', 'tresC'] : [])].map(k => [k, String(unite(d.u)[k] ?? '')])) }), unseul(d) { neufU(d.e, ESP[d.e].tout); render(1); },
   ajoutp: () => modal({ k: 'ajout', e: S.modal.e, pls: 1, v: {} }), supu: () => modal({ k: 'supu', u: S.modal.u }),
   okajout() {
@@ -1642,10 +1691,15 @@ addEventListener('input', e => {
   else if (d.x) { const v = lire(t.value); t.setAttribute('aria-invalid', v === undefined); if (v === undefined) return; const u = d.u; const e = unite(u).esp; deEnt(e) ? put('rapports', S.m + '_' + e, { unite: e, esp: 'belier', mois: S.m, a: { [u]: { x: { [d.x]: v } } } }) : put('rapports', S.m + '_' + u, { unite: u, esp: e, mois: S.m, x: { [d.x]: v } }); document.querySelector(`[data-v="${CSS.escape(u)}"]`).textContent = val('vari', full(u, S.m).vari); majE(); }
 });
 addEventListener('change', e => {
-  const z = e.target.dataset || {}; if (z.gs) { G()[z.gs] = e.target.value; render(1); $('g-' + z.gs)?.focus({ preventScroll: true }); return; }
+  const z = e.target.dataset || {}; if (z.gs) { G()[z.gs] = e.target.value; ecouter(); render(1); $('g-' + z.gs)?.focus({ preventScroll: true }); return; }
   if (z.prb) { const m = mB(); return A.moisb(z.prb === 'an' ? e.target.value + m.slice(4) : m.slice(0, 5) + e.target.value); }
   if (z.b === 'nom' && !e.target.value.trim()) { e.target.value = unite(e.target.closest('tr').dataset.u).nom; return toast('Le nom est obligatoire.'); }
   if (z.plan) { S.modal.y = e.target.value; modal(S.modal); return; }
+  if (z.li) {
+    const [k, q] = z.li.split('-'), fin = addM(TM(NOWM), 2), v0 = z.tr ? TM(S[k]) : S[k]; let v = q === 'an' ? e.target.value + v0.slice(4) : v0.slice(0, 5) + e.target.value; if (z.tr && k === 'au') v = addM(v, 2);
+    S[k] = v > fin ? k === 'du' && z.tr ? TM(NOWM) : z.tr ? fin : NOWM : v; if (S.du > S.au) k === 'du' ? S.au = z.tr ? addM(S.du, 2) : S.du : S.du = z.tr ? TM(S.au) : S.au;
+    ecouter(); render(1); $(e.target.id)?.focus({ preventScroll: true }); return;
+  }
   if (z.pr) { S.m = z.pr === 'an' ? e.target.value + S.m.slice(4) : S.m.slice(0, 5) + e.target.value; ecouter(); render(1); return; }
   if (z.gc) { const l = G()[z.gc].filter(x => x !== e.target.value); G()[z.gc] = e.target.checked ? [...l, e.target.value] : l; return; }
   if ((e.target.dataset?.x || e.target.dataset?.z || e.target.dataset?.n || z.bx) && e.target.getAttribute('aria-invalid') === 'true') toast('Écrivez un nombre entier, par exemple 25. Cette case n’est pas enregistrée.'); });
@@ -1672,25 +1726,29 @@ function route() {
   const B = a === 'belier' || /^u_./.test(a) || (a.startsWith('g_') && !!GRP[a.slice(2)]);
   page = B || ESP[a] || (/^l_./.test(a) && window.CR_EXT) || a === 'global' || a === 'base' || /^b_./.test(a) || ((a === 'utilisateurs' || a === 'corbeille') && window.CR_EXT) ? a : 'accueil'; part = a === 'eglise' && PART[b] ? b : ''; sub = B ? b === 'bilan' || b === 'mois' || b === 'moisbilan' || (b === 'saisie' && a.startsWith('u_')) ? b : '' : part && ['saisie', 'bilan'].includes(c) ? c : '';
   if (av !== page + part + sub) { S.et = S.et0 || 1; S.lq = S.pq = ''; if (S.mb && !vuAn(S.mb)) S.mb = ''; } S.et0 = 0;
-  render(1); if (av !== page + part + sub) { if (S.modal) modal(null); scrollTo(0, 0); }
+  ecouter(); render(1); if (av !== page + part + sub) { if (S.modal) modal(null); scrollTo(0, 0); }
 }
 addEventListener('hashchange', route);
 
 /* ---------- Connexion : on lit l'année affichée et celle d'avant ---------- */
-const vuAn = m => { const y = +m.slice(0, 4); return y === an || y === an - 1; };
+const vuAn = m => { const y = +m.slice(0, 4); return y >= an0 && y <= an; };
 const superpose = c => { D[c] = { ...RAW[c] }; for (const o of [busy, pend]) for (const p in o) { const [k, i] = p.split('/'); if (k === c) D[c][i] = merge(D[c][i], o[p]); } };
 function suivre(c, q, ko) {
   return q.onSnapshot(s => { RAW[c] = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); superpose(c); vu[c] = true; if (!s.metadata.fromCache) { frais[c] = true; clearTimeout(lent); rejouer(); flushAll(); } render(); },
     ko || (() => { dead = true; msg = 'La connexion aux comptes rendus est coupée. Fermez puis rouvrez l’application. Vos saisies non envoyées sont gardées sur cet appareil.'; render(1); }));
 }
 let lent;
+/* années nécessaires : celle qui est affichée et celle d'avant ; pour une période libre, toutes les siennes, et celles de la comparaison dans CR global */
+function ansV() {
+  const y = +S.m.slice(0, 4); if (!libre()) return [y - 1, y]; const d = ['eff', 'belier'].flatMap(q => [perG(q), ...(page === 'global' ? [cmpG(q)] : [])]).map(P => +P.ms[0].slice(0, 4)); return [Math.min(y, ...d) - 1, Math.max(y, +S.au.slice(0, 4))];
+}
 function ecouter() {
-  const y = +S.m.slice(0, 4); if (!db || y === an) return;
-  stop.forEach(f => f()); an = y; rejoue = false;
-  stop = ['rapports', 'seances', 'trims'].map(c => { vu[c] = frais[c] = false; RAW[c] = {}; return suivre(c, db.collection(c).where('mois', '>=', `${y - 1}-01`).where('mois', '<=', `${y}-12`).limit(1000)); });
+  const [a, b] = ansV(); if (!db || (libre() ? a >= an0 && b <= an : b === an && a >= an0)) return;
+  stop.forEach(f => f()); an = b; an0 = a; rejoue = false;
+  stop = ['rapports', 'seances', 'trims'].map(c => { vu[c] = frais[c] = false; RAW[c] = {}; return suivre(c, db.collection(c).where('mois', '>=', `${a}-01`).where('mois', '<=', `${b}-12`).limit(1000 * Math.ceil((b - a + 1) / 2))); });
 }
 async function demarrer(s) {
-  if (s?.S) S = { ...S, ...s.S, et0: s.S.et }; S = { ...S, ...window.CR_EXT?.reprise?.() }; if (!window.CR_EXT && (s?.in || location.hash.length > 1)) $('splash').hidden = true;
+  if (s?.S) S = { ...S, ...s.S, et0: s.S.et }; S = { ...S, ...window.CR_EXT?.reprise?.() }; if (libre() && !(S.du && S.au)) S.per = 'mois'; if (!window.CR_EXT && (s?.in || location.hash.length > 1)) $('splash').hidden = true;
   $('enter').onclick = () => { $('splash').classList.add('out'); setTimeout(() => $('splash').hidden = true, 400); };
   const m = S.modal; S.modal = null; route(); if (m) modal(m);
   const patience = () => lent = setTimeout(() => { msg = 'La connexion est lente. Les comptes rendus s’afficheront dès qu’elle revient.'; if (!isReady()) render(1); }, 10000); if (!window.CR_EXT) patience(); /* en ligne, on attend d'abord la connexion de la personne */
@@ -1710,9 +1768,9 @@ if (window.CR_EXT) {
     fld: (k, l, v, w) => `<label class="f ${w ? 'w' : ''}"><span>${l}</span><input class="in" id="m-${k}" data-m="${k}" autocomplete="off" value="${E(v ?? '')}"></label>`,
     refus: (path, d) => { const { maj, ...p } = d; if (!S.conf.some(y => y.path === path)) S.conf.push({ path, p, t: Date.now() }); render(); },
     vider: flushAll, fini: () => !Object.keys(pend).length && !Object.keys(busy).length,
-    libre: () => !S.modal && CR.fini() && !($('app').contains(document.activeElement) && document.activeElement.matches('input,textarea,select')), repere: () => ({ m: S.m, per: S.per, g: S.g, et0: S.et }) };
+    libre: () => !S.modal && CR.fini() && !($('app').contains(document.activeElement) && document.activeElement.matches('input,textarea,select')), repere: () => ({ m: S.m, per: S.per, du: S.du, au: S.au, g: S.g, et0: S.et }) };
 }
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S: { m: S.m, per: S.per, et: S.et, g: S.g, modal: S.modal }, in: $('splash').hidden }));
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S: { m: S.m, per: S.per, du: S.du, au: S.au, et: S.et, g: S.g, modal: S.modal }, in: $('splash').hidden }));
 hot?.ready ? hot.ready(demarrer) : demarrer(hot?.data);
 }
 </script>
