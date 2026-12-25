@@ -89,7 +89,7 @@ function rejouer() {
   if (rejoue || !Object.keys(D).every(k => frais[k])) return; rejoue = true;
   for (const [path, x] of Object.entries(lireJ())) {
     const [c, i] = path.split('/'); if (pend[path] || busy[path] || !D[c]) continue;
-    if (c !== 'unites' && !vuAn(i.slice(0, 7))) { rejoue = false; continue; } /* année pas encore lue */
+    if (c !== 'unites' && c !== 'listes' && !vuAn(i.slice(0, 7))) { rejoue = false; continue; } /* année pas encore lue */
     const s = RAW[c][i]; if (s?.maj && Date.parse(s.maj) > x.t) { if (!S.conf.some(y => y.path === path)) S.conf.push({ path, ...x }); } else put(c, i, x.p);
   }
 }
@@ -220,7 +220,7 @@ const V = {
     const x = infoE(e), ent = deEnt(e), l = liste(e), m = S.m, ret = Object.keys(D.unites).filter(i => unite(i).esp === e && unite(i).supprime), a = agg(l, [m]);
     const c = (u, k, t, v, n) => `<label class="f"><span>${t}</span><input class="in num" id="i-${k}-${E(u)}" inputmode="numeric" autocomplete="off" data-x="${k}" data-u="${E(u)}" value="${E(v ?? '')}">${n ? `<span class="calc">${n}</span>` : ''}</label>`;
     return (ent ? fil(infoG(e).n, 'g_' + unite(e.slice(2)).grp + '-mois') : fil(PART.effectifs.t, lienE(e, 'effectifs'))) + `<div class="vh"><div><h1>${ent ? E(x.n) : 'Effectifs'} : saisie</h1><p class="mut">${ent ? `Effectifs mensuels par ${x.u}` : E(x.n)}</p></div><div class="acts">${ent && l.length ? btn('ajout', `+ Ajouter une ${x.u}`, `data-e="${E(e)}"`) : ''}${nav(lm(m), 'Mois')}</div></div>` + (l.length ? derN(l, [m]) + `<p class="nbcr">Total fin ${lmi(m)} : <b id="tt">${aff(a.effFin)}</b><small id="tv">${a.vari == null ? '' : `Variation ${val('vari', a.vari)}`}</small></p>` : '') +
-      parSZ(l).map(([k, us]) => (k ? `<h2 class="szh">${E(k)} <span data-sz="${E(k)}">${aff(agg(us, [m]).effFin)}</span></h2>` : '') + us.map(u => { const f = full(u, m), r = rap(u, m).x || {}, z = connu(u, m), ct = x => ent ? MOIS[+x.slice(5) - 1].toLowerCase() : lm(x).toLowerCase(); return `<section class="card ${ent ? 'asl' : ''}"><div class="ch"><h2>${E(unite(u).nom)}</h2>${btn('modif', 'Modifier', `data-u="${E(u)}"`)}</div>${ent ? dirU(u) : ''}<div class="grp" style="margin:0">${c(u, 'effAvant', `Fin ${ct(addM(m, -1))}`, f.effAvant, r.effAvant == null && f.effAvant != null ? 'Repris du mois précédent' : '')}${c(u, 'effFin', `Fin ${ct(m)}`, r.effFin, r.effFin == null && z ? `Dernier connu : ${aff(z.n)}, fin ${lmi(z.m)}` : '')}${c(u, 'nouv', ent ? 'Nouveaux' : 'Nouveaux frères', r.nouv)}</div><p class="mut" style="margin-top:8px">Variation : <b data-v="${E(u)}">${r.effFin == null ? '–' : val('vari', f.vari)}</b></p></section>`; }).join('')).join('') +
+      parSZ(l).map(([k, us]) => (k ? `<h2 class="szh">${E(k)} <span data-sz="${E(k)}">${aff(agg(us, [m]).effFin)}</span></h2>` : '') + us.map(u => { const f = full(u, m), r = rap(u, m).x || {}, z = connu(u, m), ct = x => ent ? MOIS[+x.slice(5) - 1].toLowerCase() : lm(x).toLowerCase(); return `<section class="card ${ent ? 'asl' : ''}"><div class="ch"><h2>${E(unite(u).nom)}</h2><span class="acts">${ent && aMembres() ? `<a class="btn" href="#l_${E(u)}">Membres${lignesM(u).length ? ` (${lignesM(u).length})` : ''}</a>` : ''}${btn('modif', 'Modifier', `data-u="${E(u)}"`)}</span></div>${ent ? dirU(u) : ''}<div class="grp" style="margin:0">${c(u, 'effAvant', `Fin ${ct(addM(m, -1))}`, f.effAvant, r.effAvant == null && f.effAvant != null ? 'Repris du mois précédent' : '')}${c(u, 'effFin', `Fin ${ct(m)}`, r.effFin, r.effFin == null && z ? `Dernier connu : ${aff(z.n)}, fin ${lmi(z.m)}` : '')}${c(u, 'nouv', ent ? 'Nouveaux' : 'Nouveaux frères', r.nouv)}</div><p class="mut" style="margin-top:8px">Variation : <b data-v="${E(u)}">${r.effFin == null ? '–' : val('vari', f.vari)}</b></p></section>`; }).join('')).join('') +
       (ent && l.length ? (z => `<section class="card"><h2>Pour toute l’entité</h2><p class="mut" style="margin-bottom:12px">Facultatif : les chiffres que vous n’avez pas ${x.u} par ${x.u}.</p><div class="grp j">${[...Object.entries(ZC), ['effAvant', `Total fin ${MOIS[+addM(m, -1).slice(5) - 1].toLowerCase()}`]].map(([k, t]) => `<label class="f"><span>${t}</span><input class="in num" id="z-${k}" data-z="${k}" inputmode="numeric" autocomplete="off" value="${E(z[k] ?? '')}"></label>`).join('')}</div><p class="note" id="zv" style="margin:12px 0 0" ${zAl(e, m) ? '' : 'hidden'}>${zAl(e, m)}</p></section>`)(zMois(e, m)) : '') +
       (l.length ? `<div id="rn">${recN(l, [m])}</div><div class="acts">${ent ? `<a class="btn pri" href="#${lienE(e, 'effectifs', 'bilan')}">Voir le bilan</a>` : ''}${btn('ajout', ent ? `Ajouter une ${x.u}` : `Ajouter des ${x.u}s`, `data-e="${e}"`)}<span class="sv mut" id="sv" style="align-self:center"></span></div>` : ent ? `<div class="empty"><p style="margin-bottom:14px">Commencez par écrire les noms des ${x.u}s. Vous saisirez ensuite l’effectif de chacune.</p>${btn('ajout', `Ajouter les ${x.u}s`, `data-e="${E(e)}"`, 'pri')}</div>` : `<div class="empty"><p style="margin-bottom:14px">Comment voulez-vous compter l’effectif ?</p><div class="acts" style="justify-content:center">${btn('ajout', `Par ${x.u}`, `data-e="${e}"`, 'pri')}${btn('unseul', `Un seul chiffre pour ${x.tout.toLowerCase()}`, `data-e="${e}"`)}</div></div>`) +
       (ret.length ? `<details class="plus"><summary>${x.U}s dans la corbeille (${ret.length})</summary>${ret.map(i => `<div class="row"><span><b>${E(unite(i).nom)}</b></span>${btn('remettre', 'Restaurer', `data-u="${E(i)}"`)}</div>`).join('')}</details>` : '');
@@ -317,6 +317,7 @@ const ligT = p => { const [ts] = perT(); return p.startsWith('u_') ? anT().map(t
 const ligE = (p, ts) => p === 'belier' ? ents('g_ecoles', ts).map(u => [unite(u).nom, aggT([u], ts), u]) : [];
 const cellT = (k, v) => k === 'disV' ? vsg(v) : aff(v);
 function docT(p) {
+  if (p.startsWith('l_')) { const u = p.slice(2); return { fichier: `Membres_${slug(unite(u).nom)}`, paysage: true, parties: [{ nom: 'Membres', blocs: [{ t: 'titre', x: `Membres : ${unite(u).nom}` }, { t: 'p', x: resuL(u) }, tbl(LC.map(c => c[1]), lignesM(u).map(([, x]) => LC.map(([k]) => x[k] || '')), { larg: LC.map(c => c[2]) })] }] }; }
   if (p.startsWith('m_')) return { fichier: `Effectifs_${slug(nomM(p.slice(2)))}_${slug(periode()[1])}`, paysage: true, parties: partiesM(p.slice(2)) };
   const [ts, per] = perT();
   if (p.startsWith('u_')) { const u = p.slice(2), l = ts.filter(t => garniT(u, t)); return { fichier: `CR_${slug(unite(u).nom)}_${slug(per)}`, parties: (l.length ? l : [TM()]).map(t => ({ nom: nomT(t), blocs: blocsTrim(u, t) })) }; }
@@ -576,6 +577,48 @@ function modal(d) {
   setTimeout(() => $('pn').focus(), 0);
 }
 
+/* ---------- Liste des membres d'une assemblée : un tableau qui se remplit comme dans Excel ----------
+   Une fiche par assemblée dans « listes », une ligne par personne. Rien ici ne change les effectifs du mois. */
+const LC = [['n', 'Noms et prénoms', 26], ['c', 'Contact', 15], ['f', 'Faiseur de disciple', 22], ['fc', 'Contact du faiseur de disciple', 15], ['p', 'Profession', 13], ['a', 'Adulte ou agneau', 9]], AGE = ['Adulte', 'Agneau'];
+const aMembres = () => !!D.listes && ecrit(), idL = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const lignesM = u => Object.entries(D.listes?.[u]?.m || {}).filter(([, x]) => !x.supprime && LC.some(([k]) => x[k])).sort((a, b) => S.az ? !a[1].n - !b[1].n || String(a[1].n).localeCompare(String(b[1].n), 'fr') : (a[1].o ?? 0) - (b[1].o ?? 0) || (a[0] < b[0] ? -1 : 1));
+const resuL = u => { const l = lignesM(u), n = AGE.map(t => l.filter(([, x]) => x.a === t).length), z = l.length - n[0] - n[1]; return l.length ? `${pl(l.length, 'personne')} dans la liste : ${pl(n[0], 'adulte')}, ${aff(n[1])} agneau${n[1] > 1 ? 'x' : ''}${z ? `, ${aff(z)} à préciser` : ''}.` : 'Aucune personne dans la liste.'; };
+const ligneL = (i, r, x) => `<tr data-r="${r}" class="${x ? '' : 'vide'}"><td>${i}</td>${LC.map(([k, t]) => `<td>${k === 'a' ? `<select data-l="a" aria-label="${t}, ligne ${i}"><option value=""></option>${AGE.map(o => `<option ${x?.a === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : `<input data-l="${k}" aria-label="${t}, ligne ${i}" ${/c$/.test(k) ? 'inputmode="tel"' : ''} autocomplete="off" maxlength="120" value="${E(x?.[k] ?? '')}">`}</td>`).join('')}<td><button type="button" data-a="oter" data-r="${r}" aria-label="Supprimer la ligne ${i}">×</button></td></tr>`;
+const blancs = (n, i) => Array.from({ length: n }, (_, j) => ligneL(i + j + 1, idL())).join('');
+function vueL(u) {
+  const x = D.unites[u], e = x?.esp, retour = x && deEnt(e) ? [infoE(e).n, lienE(e, 'effectifs', 'saisie')] : ['Accueil', 'accueil'];
+  if (!x || !aMembres()) return fil(...retour) + `<p class="empty">${x ? 'La liste des membres est réservée aux missionnaires et aux responsables.' : 'Cette assemblée n’existe plus.'}</p>`;
+  const l = lignesM(u);
+  return fil(...retour) + `<div class="vh"><div><h1>Membres : ${E(x.nom)}</h1><p class="mut" id="lr">${resuL(u)}</p></div><div class="acts">${btn('azl', 'Trier de A à Z', `aria-pressed="${!!S.az}"`)}${l.length ? btn('export', 'Télécharger', `data-t="l_${E(u)}"`) : ''}</div></div>
+<div class="scroll xl"><table><thead><tr><th>N°</th>${LC.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody id="xl">${l.map(([r, y], i) => ligneL(i + 1, r, y)).join('')}${blancs(l.length ? 3 : 8, l.length)}</tbody></table></div><div class="acts">${btn('plusl', '+ Ajouter des lignes')}</div><p class="mut" style="margin-top:12px">Écrivez dans les cases, tout s’enregistre seul. Vous pouvez aussi copier des lignes dans Excel et les coller ici, dans la première case voulue. Cette liste ne change pas l’effectif du mois.</p>`;
+}
+const ordreL = u => Math.max(0, ...Object.values(D.listes[u]?.m || {}).map(x => x.o || 0)) + 1;
+function ecrisL(u, m) { let o = ordreL(u); const c = D.listes[u]?.m || {}; put('listes', u, { unite: u, m: Object.fromEntries(Object.entries(m).map(([r, x]) => [r, c[r] ? x : { ...x, o: o++, supprime: false }])) }); }
+/* cellules copiées dans Excel : colonnes séparées par des tabulations, guillemets autour des cases qui ont un retour à la ligne */
+function cellules(s) {
+  s = s.replace(/\r/g, '').replace(/\n+$/, ''); const l = [['']]; let q = false;
+  for (let i = 0; i < s.length; i++) { const c = s[i], r = l.at(-1), j = r.length - 1; if (q) { if (c !== '"') r[j] += c === '\n' ? ' ' : c; else if (s[i + 1] === '"') { r[j] += c; i++; } else q = false; } else if (c === '"' && !r[j]) q = true; else if (c === '\t') r.push(''); else if (c === '\n') l.push(['']); else r[j] += c; }
+  return (q ? s.split('\n').map(x => x.split('\t')) : l).map(r => r.map(x => x.trim()));
+}
+addEventListener('paste', e => {
+  const t = e.target, d = t.dataset; if (!d?.l || !page.startsWith('l_')) return; let q = cellules(e.clipboardData?.getData('text/plain') || ''); if (q.length < 2 && q[0].length < 2) return; e.preventDefault();
+  const u = page.slice(2), k0 = LC.findIndex(c => c[0] === d.l), tete = /^(n|no|numero|noms?( et)?( prenoms?)?)$/; if (!k0 && q.length > 1 && tete.test(norm(q[0][0]))) q.shift(); /* ligne de titres */
+  if (!k0 && q.every(r => /^\d{0,4}$/.test(r[0])) && q.some(r => r[1])) q = q.map(r => r.slice(1)); /* colonne de numéros */
+  const tr = [...$('xl').children].map(x => x.dataset.r), i0 = tr.indexOf(t.closest('tr').dataset.r), c = D.listes[u]?.m || {}, m = {}, av = {}; let n = 0, ages = 0;
+  q.forEach((r, i) => {
+    const id = tr[i0 + i] || idL(); r.slice(0, LC.length - k0).forEach((v, j) => {
+      const k = LC[k0 + j][0]; if (!v) return; if (k === 'a') { const g = /^ad/.test(norm(v)) ? 'Adulte' : /^ag/.test(norm(v)) ? 'Agneau' : ''; if (!g) { ages++; return; } v = g; }
+      if (/c$/.test(k) && /^\d{9}$/.test(v)) v = '0' + v; /* Excel retire le zéro du début */
+      (m[id] = m[id] || {})[k] = v.slice(0, 120); (av[id] = av[id] || {})[k] = c[id]?.[k] ?? '';
+    }); if (m[id]) n++;
+  });
+  if (!n) return; ecrisL(u, m); render(1); toast(`${pl(n, 'ligne')} collée${n > 1 ? 's' : ''}.${ages ? ` ${pl(ages, 'case')} « Adulte ou agneau » à préciser.` : ''}`, () => { ecrisL(u, av); render(1); });
+});
+addEventListener('keydown', e => {
+  const t = e.target; if (!t.dataset?.l || t.tagName !== 'INPUT' || !['Enter', 'ArrowDown', 'ArrowUp'].includes(e.key) || e.isComposing) return; e.preventDefault();
+  t.closest('tr')[e.key === 'ArrowUp' ? 'previousElementSibling' : 'nextElementSibling']?.querySelector(`[data-l=${t.dataset.l}]`)?.focus();
+});
+
 /* ---------- Actions ---------- */
 /* corbeille : rien n'est effacé, l'élément est seulement marqué, avec la date et l'auteur ; il se restaure avec ses données */
 const jeter = (c, i) => put(c, i, { supprime: true, supLe: new Date().toISOString(), supPar: window.CR_EXT?.nom?.() || '' });
@@ -626,9 +669,11 @@ const A = {
   async copier() { try { await navigator.clipboard.writeText(S.modal.txt); toast('Message copié'); } catch { toast('La copie a été refusée par le navigateur.'); } },
   export: d => dl ? modal({ k: 'export', t: d.t, e: d.e, p: d.k }) : toast('Le téléchargement n’est pas disponible ici.'),
   async fmt(d) { const q = S.modal, doc = q.t === 'G' ? docG() : q.t ? docT(q.t) : docPart(q.e, q.p); $('mx').textContent = 'Préparation du fichier…'; try { const data = await Exports[d.f](doc); await dl.save({ filename: `${doc.fichier}.${d.f}`, data }); modal(null); toast('Fichier prêt'); } catch (x) { console.warn(x); if ($('mx')) $('mx').textContent = 'Le fichier n’a pas été enregistré. Vérifiez la connexion, puis réessayez.'; } },
+  azl() { S.az = !S.az; render(1); }, plusl() { const n = $('xl').children.length; $('xl').insertAdjacentHTML('beforeend', blancs(10, n)); $('xl').children[n].querySelector('input').focus(); },
+  oter(d) { const u = page.slice(2), n = D.listes[u]?.m?.[d.r]?.n; if (!D.listes[u]?.m?.[d.r]) return; put('listes', u, { m: { [d.r]: { supprime: true, supLe: new Date().toISOString(), supPar: window.CR_EXT?.nom?.() || '' } } }); render(1); toast(`${n || 'Ligne'} : mise dans la corbeille`, () => { put('listes', u, { m: { [d.r]: { supprime: false } } }); render(1); }); },
   confok(d) { const c = S.conf.splice(+d.i, 1)[0]; put(...c.path.split('/'), c.p); render(1); }, confno(d) { const c = S.conf.splice(+d.i, 1)[0]; noter(c.path); render(1); }
 };
-const ECR = new Set(['ajout', 'unseul', 'okajout', 'ajoutp', 'supu', 'okmodif', 'retirer', 'remettre', 'noter', 'vider', 'okseance', 'supprimer', 'finir', 'confok']);
+const ECR = new Set(['ajout', 'unseul', 'okajout', 'ajoutp', 'supu', 'okmodif', 'retirer', 'remettre', 'noter', 'vider', 'okseance', 'supprimer', 'finir', 'confok', 'oter', 'plusl']);
 addEventListener('click', e => { if (e.target.id === 'sheet') return A.fermer(); const b = e.target.closest?.('[data-a]'); if (b) !ecrit() && ECR.has(b.dataset.a) ? toast(LECT) : A[b.dataset.a](b.dataset, b); if (e.target.closest?.('.nav a')) $('shell').classList.remove('open'); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && S.modal) A.fermer(); });
 function majE() {
@@ -640,6 +685,10 @@ function majE() {
 addEventListener('input', e => {
   const t = e.target, d = t.dataset;
   if (d.m) { const v = S.modal.v, av = S.modal.k === 'seance' ? totS(v) : null; v[d.m] = t.value; if (S.modal.k === 'seance') { if (SOMME.includes(d.m) && (!v.presents || lire(String(v.presents)) === av)) $('m-presents').value = v.presents = totS(v) ?? ''; $('ms').textContent = aideS(v); } if ($('mx')) $('mx').textContent = ''; if (S.modal.k === 'seance') garderB(cleB(S.modal), S.modal); }
+  else if (d.l) {
+    const u = page.slice(2), tr = t.closest('tr'); if (!isReady()) return toast('Connexion en cours, réessayez dans un instant.'); ecrisL(u, { [tr.dataset.r]: { [d.l]: t.value } });
+    tr.classList.remove('vide'); if (!tr.nextElementSibling) $('xl').insertAdjacentHTML('beforeend', blancs(1, $('xl').children.length)); $('lr').textContent = resuL(u);
+  }
   else if (d.t) {
     const u = page.slice(2), m = TM(), v = d.n ? lire(t.value) : t.value; if (d.n) t.setAttribute('aria-invalid', v === undefined); if (v === undefined) return;
     put('trims', m + '_' + u, { unite: u, mois: m, ...d.t.split('.').reduceRight((a, k) => ({ [k]: a }), v) }); poserCalc(u, m);
@@ -666,13 +715,13 @@ function render(force) {
   const l = (h, t, c, on = page === h && !part) => `<a href="#${h}" ${on ? 'aria-current="page"' : ''}><i ${c ? `style="background:${c}"` : ''}></i>${t}</a>`;
   $('nav').innerHTML = l('accueil', 'Accueil') + l('global', 'CR global', '#f3c34e') + `<p>${ESP.eglise.n}</p>` + Object.entries(PART).map(([k, p]) => l(`eglise-${k}`, p.t, `color-mix(in srgb,${p.c} 60%,#fff)`, (page === 'eglise' && part === k) || (k === 'effectifs' && sub.startsWith('mois')))).join('') + '<p>CR trimestriel Bélier</p>' + Object.entries(GRP).map(([k, g]) => l('g_' + k, g.n, `color-mix(in srgb,${g.c} 60%,#fff)`, (page === 'g_' + k && !sub.startsWith('mois')) || (page.startsWith('u_') && !sub.startsWith('mois') && unite(page.slice(2)).grp === k))).join('') + l('belier-bilan', 'Bilan du trimestre', '#f3c34e', page === 'belier' && sub === 'bilan') + (window.CR_EXT ? CR_EXT.nav((h, t) => l(h, t, '#fff')) : '');
   if (!isReady()) { $('app').innerHTML = `<p class="note">${msg}</p>`; return; }
-  const y = scrollY, conf = S.conf.map((c, i) => { const [k, id] = c.path.split('/'), q = D[k][id] || {}; return `<p class="note"><b>Saisie non envoyée</b> : ${E(k === 'unites' ? q.nom : k !== 'seances' ? `CR de ${unite(D.unites[id.slice(8)] ? id.slice(8) : id.slice(10)).nom}, ${lm(id.slice(0, 7))}` : `${PART[q.part]?.t || 'réunion'}, ${q.date ? dc(q.date) : ''}`)}. La fiche a été modifiée depuis, sur un autre appareil. ${btn('confok', 'Utiliser ma saisie', `data-i="${i}"`)} ${btn('confno', 'Garder la fiche actuelle', `data-i="${i}"`)}</p>`; }).join('');
-  $('app').innerHTML = conf + (page === 'utilisateurs' ? CR_EXT.page() : page === 'corbeille' ? CR_EXT.corbeille() : estB() ? vueB() : page === 'eglise' && part === 'effectifs' ? !sub ? vueE() : sub === 'bilan' ? vueMB('belier') : vueM('belier') : ESP[page] ? !part ? V.entree(page) : !sub ? V.part(page, part) : sub === 'bilan' ? V.bilan(page, part) : PART[part].eff ? V.effectifs(page) : V.saisie(page, part) : page === 'global' ? vueG() : (!Object.keys(D.unites).length && frais.unites && window.CR_EXT?.vide?.() || '') + V.accueil()); if (!ecrit()) for (const x of $('app').querySelectorAll('[data-t],[data-x],[data-z]')) x.matches('select') ? x.disabled = true : x.readOnly = true; scrollTo(0, y); sync();
+  const y = scrollY, conf = S.conf.map((c, i) => { const [k, id] = c.path.split('/'), q = D[k][id] || {}; return `<p class="note"><b>Saisie non envoyée</b> : ${E(k === 'unites' ? q.nom : k === 'listes' ? `Membres de ${unite(id).nom}` : k !== 'seances' ? `CR de ${unite(D.unites[id.slice(8)] ? id.slice(8) : id.slice(10)).nom}, ${lm(id.slice(0, 7))}` : `${PART[q.part]?.t || 'réunion'}, ${q.date ? dc(q.date) : ''}`)}. La fiche a été modifiée depuis, sur un autre appareil. ${btn('confok', 'Utiliser ma saisie', `data-i="${i}"`)} ${btn('confno', 'Garder la fiche actuelle', `data-i="${i}"`)}</p>`; }).join('');
+  $('app').innerHTML = conf + (page === 'utilisateurs' ? CR_EXT.page() : page === 'corbeille' ? CR_EXT.corbeille() : page.startsWith('l_') ? vueL(page.slice(2)) : estB() ? vueB() : page === 'eglise' && part === 'effectifs' ? !sub ? vueE() : sub === 'bilan' ? vueMB('belier') : vueM('belier') : ESP[page] ? !part ? V.entree(page) : !sub ? V.part(page, part) : sub === 'bilan' ? V.bilan(page, part) : PART[part].eff ? V.effectifs(page) : V.saisie(page, part) : page === 'global' ? vueG() : (!Object.keys(D.unites).length && frais.unites && window.CR_EXT?.vide?.() || '') + V.accueil()); if (!ecrit()) for (const x of $('app').querySelectorAll('[data-t],[data-x],[data-z]')) x.matches('select') ? x.disabled = true : x.readOnly = true; scrollTo(0, y); sync();
 }
 function route() {
   let [a, b, c] = location.hash.slice(1).split('-'); if (a === 'belier' && b === 'mois') [a, b] = ['eglise', 'effectifs']; const av = page + part + sub;
   const B = a === 'belier' || /^u_./.test(a) || (a.startsWith('g_') && !!GRP[a.slice(2)]);
-  page = B || ESP[a] || a === 'global' || ((a === 'utilisateurs' || a === 'corbeille') && window.CR_EXT) ? a : 'accueil'; part = a === 'eglise' && PART[b] ? b : ''; sub = B ? b === 'bilan' || b === 'mois' || b === 'moisbilan' || (b === 'saisie' && a.startsWith('u_')) ? b : '' : part && ['saisie', 'bilan'].includes(c) ? c : '';
+  page = B || ESP[a] || (/^l_./.test(a) && window.CR_EXT) || a === 'global' || ((a === 'utilisateurs' || a === 'corbeille') && window.CR_EXT) ? a : 'accueil'; part = a === 'eglise' && PART[b] ? b : ''; sub = B ? b === 'bilan' || b === 'mois' || b === 'moisbilan' || (b === 'saisie' && a.startsWith('u_')) ? b : '' : part && ['saisie', 'bilan'].includes(c) ? c : '';
   if (av !== page + part + sub) S.et = S.et0 || 1; S.et0 = 0;
   render(1); if (av !== page + part + sub) { if (S.modal) modal(null); scrollTo(0, 0); }
 }
@@ -681,9 +730,9 @@ addEventListener('hashchange', route);
 /* ---------- Connexion : on lit l'année affichée et celle d'avant ---------- */
 const vuAn = m => { const y = +m.slice(0, 4); return y === an || y === an - 1; };
 const superpose = c => { D[c] = { ...RAW[c] }; for (const o of [busy, pend]) for (const p in o) { const [k, i] = p.split('/'); if (k === c) D[c][i] = merge(D[c][i], o[p]); } };
-function suivre(c, q) {
+function suivre(c, q, ko) {
   return q.onSnapshot(s => { RAW[c] = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); superpose(c); vu[c] = true; if (!s.metadata.fromCache) { frais[c] = true; clearTimeout(lent); rejouer(); flushAll(); } render(); },
-    () => { dead = true; msg = 'La connexion aux comptes rendus est coupée. Fermez puis rouvrez l’application. Vos saisies non envoyées sont gardées sur cet appareil.'; render(1); });
+    ko || (() => { dead = true; msg = 'La connexion aux comptes rendus est coupée. Fermez puis rouvrez l’application. Vos saisies non envoyées sont gardées sur cet appareil.'; render(1); }));
 }
 let lent;
 function ecouter() {
@@ -700,6 +749,8 @@ async function demarrer(s) {
   db = await Promise.resolve(window.claude?.use?.('db')).catch(() => null) || null;
   if (!db) { clearTimeout(lent); msg = 'Connectez-vous à Claude pour ouvrir les comptes rendus.'; return render(1); }
   if (window.CR_EXT) patience();
+  /* listes des membres : données personnelles, jamais demandées pour un lecteur ; la base les lui refuse aussi */
+  if (window.CR_EXT?.ecrit()) { D.listes = {}; RAW.listes = {}; suivre('listes', db.collection('listes').limit(1000), () => { delete D.listes; render(1); }); }
   suivre('unites', db.collection('unites').limit(1000)); ecouter();
 }
 /* version en ligne : connexion, utilisateurs et synchronisation (source/enligne/cloud.js) */

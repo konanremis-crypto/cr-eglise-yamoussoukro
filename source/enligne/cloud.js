@@ -202,7 +202,7 @@
   /* ---------- Utilisateurs ---------- */
   const resp = () => me?.role === 'responsable';
   const provisoire = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789', a = crypto.getRandomValues(new Uint32Array(8)); return [...a].map(x => c[x % c.length]).join(''); };
-  const COLS = ['unites', 'rapports', 'seances', 'trims'], FORMAT = 'cr-eglise-yamoussoukro-1';
+  const COLS = ['unites', 'rapports', 'seances', 'trims', 'listes'], FORMAT = 'cr-eglise-yamoussoukro-1';
   const IMP = (t, k = '') => `<label class="btn ${k}">${t}<input type="file" accept=".json,application/json" id="ximp" style="position:absolute;opacity:0;width:1px;height:1px"></label>`;
   /* ---------- Corbeille ----------
      Un élément supprimé reste dans la base, marqué « supprime ». Tout le monde qui saisit peut le restaurer ;
@@ -213,7 +213,8 @@
   const parent = x => String(x.esp).startsWith('a_') ? CR.D.unites[x.esp.slice(2)] : null;
   const jetes = () => [
     ...Object.entries(CR.D.unites).filter(([, x]) => x.supprime).map(([i, x]) => { const p = parent(x); return { c: 'unites', i, x, n: x.nom, d: p ? `${CR.infoE(x.esp).U} de ${p.nom}${p.supprime ? ' (aussi dans la corbeille)' : ''}` : CR.GRP[x.grp]?.U || 'Entité' }; }),
-    ...jetees().map(([i, x]) => ({ c: 'seances', i, x, n: `${CR.PART[x.part]?.t || 'Réunion'}${x.date ? ` du ${CR.dc(x.date)}` : ''}`, d: [x.nom, x.lieu, x.presents != null && `${x.presents} présents`].filter(Boolean).join(' · ') }))
+    ...jetees().map(([i, x]) => ({ c: 'seances', i, x, n: `${CR.PART[x.part]?.t || 'Réunion'}${x.date ? ` du ${CR.dc(x.date)}` : ''}`, d: [x.nom, x.lieu, x.presents != null && `${x.presents} présents`].filter(Boolean).join(' · ') })),
+    ...Object.entries(CR.D.listes || {}).flatMap(([i, x]) => Object.entries(x.m || {}).filter(([, y]) => y.supprime).map(([r, y]) => ({ c: 'listes', i, r, x: y, n: y.n || 'Personne sans nom', d: `Liste des membres de ${CR.unite(i).nom}${CR.D.unites[i]?.supprime ? ' (aussi dans la corbeille)' : ''}` })))
   ].sort((a, b) => String(b.x.supLe || b.x.maj || '').localeCompare(String(a.x.supLe || a.x.maj || '')));
   function pageCorbeille() {
     if (!CR_EXT.ecrit()) return '<p class="empty">La corbeille est réservée aux personnes qui saisissent.</p>';
@@ -221,20 +222,22 @@
     const l = jetes(), { head, btn, fil } = CR;
     return fil('Accueil', 'accueil') + head('Corbeille', 'Ce qui a été supprimé reste ici, avec ses données, tant qu’un responsable ne l’efface pas.', resp() && l.length ? btn('xvider', 'Vider la corbeille', '', 'dan') : '') +
       (resp() ? '' : '<p class="note">Vous pouvez restaurer un élément. Seul un responsable peut le supprimer définitivement.</p>') +
-      (l.map(e => `<div class="row corb1"><span><b>${E(e.n)}</b><small>${E(e.d)}</small><small>${e.x.supLe ? `Supprimé le ${dateH(e.x.supLe)}${e.x.supPar ? ` par ${E(e.x.supPar)}` : ''}` : 'Date de suppression inconnue'}</small></span><div class="acts">${btn('xrest', 'Restaurer', `data-c="${e.c}" data-i="${E(e.i)}"`, 'pri')}${resp() ? btn('xdef', 'Supprimer définitivement', `data-c="${e.c}" data-i="${E(e.i)}"`, 'dan') : ''}</div></div>`).join('') || '<p class="empty">La corbeille est vide.</p>');
+      (l.map(e => `<div class="row corb1"><span><b>${E(e.n)}</b><small>${E(e.d)}</small><small>${e.x.supLe ? `Supprimé le ${dateH(e.x.supLe)}${e.x.supPar ? ` par ${E(e.x.supPar)}` : ''}` : 'Date de suppression inconnue'}</small></span><div class="acts">${btn('xrest', 'Restaurer', `data-c="${e.c}" data-i="${E(e.i)}"${e.r ? ` data-r="${E(e.r)}"` : ''}`, 'pri')}${resp() ? btn('xdef', 'Supprimer définitivement', `data-c="${e.c}" data-i="${E(e.i)}"${e.r ? ` data-r="${E(e.r)}"` : ''}`, 'dan') : ''}</div></div>`).join('') || '<p class="empty">La corbeille est vide.</p>');
   }
   /* ce qu'une suppression définitive emporte : l'élément, ses effectifs, et pour une zone, un axe, un département ou une école, ses assemblées et ses CR */
   async function emporte(l) {
-    const lus = async c => (await fs.collection(c).get({ source: 'server' })).docs.map(x => [x.id, x.data()]), del = new Set(l.map(e => e.c + '/' + e.i)), us = new Set(l.filter(e => e.c === 'unites').map(e => e.i)), champs = [], mois = new Set(); let nT = 0;
+    const lus = async c => (await fs.collection(c).get({ source: 'server' })).docs.map(x => [x.id, x.data()]), del = new Set(l.filter(e => e.c !== 'listes').map(e => e.c + '/' + e.i)), us = new Set(l.filter(e => e.c === 'unites').map(e => e.i)), champs = [], mois = new Set(); let nT = 0, nM = 0;
+    for (const i of new Set(l.filter(e => e.c === 'listes').map(e => e.i))) champs.push(['listes/' + i, l.filter(e => e.c === 'listes' && e.i === i).map(e => ['m', e.r])]);
     if (us.size) {
       const U = await lus('unites'); for (const [i, x] of U) if (String(x.esp).startsWith('a_') && us.has(x.esp.slice(2))) { us.add(i); del.add('unites/' + i); }
       for (const [i, x] of await lus('rapports')) {
         if (us.has(x.unite) || (String(x.unite).startsWith('a_') && us.has(x.unite.slice(2)))) { del.add('rapports/' + i); mois.add(x.mois); continue; }
-        const k = Object.keys(x.a || {}).filter(u => us.has(u)); if (k.length) { champs.push([i, k]); if (k.some(u => Object.values(x.a[u]?.x || {}).some(v => v != null))) mois.add(x.mois); }
+        const k = Object.keys(x.a || {}).filter(u => us.has(u)); if (k.length) { champs.push(['rapports/' + i, k.map(u => ['a', u])]); if (k.some(u => Object.values(x.a[u]?.x || {}).some(v => v != null))) mois.add(x.mois); }
       }
       for (const [i, x] of await lus('trims')) if (us.has(x.unite)) { del.add('trims/' + i); nT++; }
+      for (const [i, x] of await lus('listes')) if (us.has(i)) { del.add('listes/' + i); nM += Object.values(x.m || {}).filter(y => !y.supprime && ['n', 'c', 'f', 'fc', 'p', 'a'].some(k => y[k])).length; }
     }
-    return { del: [...del], champs, mois: [...mois].filter(Boolean).sort(), nT, nU: us.size - l.filter(e => e.c === 'unites').length };
+    return { del: [...del], champs, mois: [...mois].filter(Boolean).sort(), nT, nM, nU: us.size - l.filter(e => e.c === 'unites').length };
   }
   async function confirmerDef(l, tout) {
     if (!resp()) return toast('Seul un responsable peut supprimer définitivement.'); if (!l.length) return; if (!navigator.onLine) return toast('Il faut une connexion pour supprimer définitivement.');
@@ -244,7 +247,7 @@
     etat, reprise, uid: () => me?.uid, nom: () => me?.nom || '', admin: () => resp(), ecrit: () => ['missionnaire', 'responsable'].includes(me?.role),
     /* base vide : le responsable y met ses données de départ */
     vide: () => resp() ? `<section class="card"><h2>L’application est vide</h2><p class="mut">Choisissez le fichier de données reçu avec le lien de l’application. Vos assemblées, effectifs et réunions y seront ajoutés.</p>${IMP('Choisir le fichier de données', 'pri gros')}</section>` : '',
-    nav: l => { const n = CR_EXT.ecrit() ? Object.values(CR.D.unites).filter(x => x.supprime).length + jetees().length : 0, t = (CR_EXT.ecrit() ? l('corbeille', `Corbeille${n ? ` (${n})` : ''}`) : '') + (resp() ? l('utilisateurs', 'Utilisateurs') : ''); return t && '<p>Réglages</p>' + t; },
+    nav: l => { const n = CR_EXT.ecrit() ? jetes().length : 0, t = (CR_EXT.ecrit() ? l('corbeille', `Corbeille${n ? ` (${n})` : ''}`) : '') + (resp() ? l('utilisateurs', 'Utilisateurs') : ''); return t && '<p>Réglages</p>' + t; },
     corbeille: () => pageCorbeille(),
     page() {
       if (!resp()) return '<p class="empty">Cette page est réservée aux responsables.</p>';
@@ -254,19 +257,19 @@
         `<section class="sec" style="margin-top:34px"><h2>Sauvegarde</h2><p class="mut">Gardez une copie de toutes les données, ou reprenez celles d’un fichier.</p><div class="acts" style="margin-top:10px">${btn('xexp', 'Télécharger une copie')}${IMP('Reprendre un fichier')}</div></section>`;
     },
     fenetres: {
-      def: ({ t, n, q }) => [E(t), `<p style="margin-bottom:10px"><b>Impossible de revenir en arrière.</b> ${n > 1 ? `Les ${n} éléments de la corbeille seront effacés.` : 'Cet élément sera effacé.'}</p>${q.nU ? `<p style="margin-bottom:10px">${q.nU} assemblée${q.nU > 1 ? 's' : ''} qui en dépend${q.nU > 1 ? 'ent' : ''} ser${q.nU > 1 ? 'ont effacées' : 'a effacée'} aussi.</p>` : ''}${q.mois.length ? `<p class="note"><b>Les totaux passés vont changer :</b> des effectifs sont enregistrés sur ${q.mois.length} mois (${CR.lm(q.mois[0]).toLowerCase()}${q.mois.length > 1 ? ` à ${CR.lm(q.mois.at(-1)).toLowerCase()}` : ''}). Ils seront effacés.</p>` : ''}${q.nT ? `<p class="note"><b>${q.nT} CR trimestriel${q.nT > 1 ? 's' : ''}</b> ser${q.nT > 1 ? 'ont effacés' : 'a effacé'} aussi.</p>` : ''}`, CR.btn('xdefok', 'Oui, supprimer définitivement', '', 'dan') + CR.btn('close', 'Annuler')],
+      def: ({ t, n, q }) => [E(t), `<p style="margin-bottom:10px"><b>Impossible de revenir en arrière.</b> ${n > 1 ? `Les ${n} éléments de la corbeille seront effacés.` : 'Cet élément sera effacé.'}</p>${q.nU ? `<p style="margin-bottom:10px">${q.nU} assemblée${q.nU > 1 ? 's' : ''} qui en dépend${q.nU > 1 ? 'ent' : ''} ser${q.nU > 1 ? 'ont effacées' : 'a effacée'} aussi.</p>` : ''}${q.mois.length ? `<p class="note"><b>Les totaux passés vont changer :</b> des effectifs sont enregistrés sur ${q.mois.length} mois (${CR.lm(q.mois[0]).toLowerCase()}${q.mois.length > 1 ? ` à ${CR.lm(q.mois.at(-1)).toLowerCase()}` : ''}). Ils seront effacés.</p>` : ''}${q.nT ? `<p class="note"><b>${q.nT} CR trimestriel${q.nT > 1 ? 's' : ''}</b> ser${q.nT > 1 ? 'ont effacés' : 'a effacé'} aussi.</p>` : ''}${q.nM ? `<p class="note"><b>${q.nM} personne${q.nM > 1 ? 's' : ''}</b> des listes de membres ser${q.nM > 1 ? 'ont effacées' : 'a effacée'} aussi.</p>` : ''}`, CR.btn('xdefok', 'Oui, supprimer définitivement', '', 'dan') + CR.btn('close', 'Annuler')],
       fichier: d => ['Votre fichier est prêt', `<p style="overflow-wrap:anywhere"><b>${E(d.n)}</b></p><div class="env" style="margin-top:14px">${d.part ? CR.btn('xpart', 'Partager (WhatsApp, e-mail…)', '', 'pri') : ''}${CR.btn('xgard', 'Enregistrer sur cet appareil', '', d.part ? '' : 'pri')}</div><p class="mut" style="margin-top:10px">${choix() ? 'Vous choisirez le dossier où enregistrer le fichier.' : 'Le fichier ira dans « Téléchargements ». Pour choisir un autre endroit, utilisez « Partager » et prenez par exemple « Drive ».'}</p>`, ''],
       xnew: d => ['Ajouter une personne', `<div class="grp">${CR.fld('nom', 'Nom et prénoms', d.nom, 'wide')}${CR.fld('mail', 'Téléphone ou e-mail', d.mail, 'wide')}<label class="f w"><span>Ce que cette personne peut faire</span><select class="in" id="m-role" data-m="role">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>`, CR.btn('xadd', 'Créer l’accès', '', 'pri')],
       xmod: d => [E(d.nom), `<p class="mut">${E(lisible(d.mail))}</p><label class="f" style="margin-top:12px"><span>Ce que cette personne peut faire</span><select class="in" id="m-role" data-m="role" ${d.uid === me.uid ? 'disabled' : ''}>${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`, d.uid === me.uid ? '' : CR.btn('xsave', 'Enregistrer', '', 'pri') + CR.btn('xactif', d.actif === false ? 'Réactiver l’accès' : 'Désactiver l’accès', '', 'dan')]
     },
     actions: {
-      async xrest(d) { const x = d.c === 'unites' ? CR.D.unites[d.i] : null, p = x && parent(x); try { await ecrire(`${d.c}/${d.i}`, { supprime: false, maj: new Date().toISOString() }); if (d.c === 'seances') delete vieilles[d.i]; toast(p?.supprime ? `Restauré. Pour le revoir, restaurez aussi ${p.nom}.` : 'Restauré avec ses données.'); redraw(); } catch { toast('Restauration refusée ou connexion coupée.'); } },
-      xdef: d => confirmerDef(jetes().filter(e => e.c === d.c && e.i === d.i)), xvider: () => confirmerDef(jetes(), true),
+      async xrest(d) { const p = d.c === 'unites' ? parent(CR.D.unites[d.i]) : d.c === 'listes' ? CR.D.unites[d.i] : null; try { await ecrire(`${d.c}/${d.i}`, { ...(d.c === 'listes' ? { m: { [d.r]: { supprime: false } } } : { supprime: false }), maj: new Date().toISOString() }); if (d.c === 'seances') delete vieilles[d.i]; toast(p?.supprime ? `Restauré. Pour le revoir, restaurez aussi ${p.nom}.` : 'Restauré avec ses données.'); redraw(); } catch { toast('Restauration refusée ou connexion coupée.'); } },
+      xdef: d => confirmerDef(jetes().filter(e => e.c === d.c && e.i === d.i && e.r === d.r)), xvider: () => confirmerDef(jetes(), true),
       async xdefok(_, b) {
         if (!resp()) return toast('Seul un responsable peut supprimer définitivement.'); const { q } = CR.modal(); b.disabled = true; const maj = new Date().toISOString();
         try {
           /* les chiffres et les fiches liées d'abord, les éléments eux-mêmes en dernier : si la connexion coupe, on peut recommencer */
-          const ops = [...q.champs.map(([i, k]) => w => w.update(fs.doc('rapports/' + i), 'maj', maj, ...k.flatMap(u => [new firebase.firestore.FieldPath('a', u), firebase.firestore.FieldValue.delete()]))), ...q.del.slice().reverse().map(p => w => w.delete(fs.doc(p)))];
+          const ops = [...q.champs.map(([i, k]) => w => w.update(fs.doc(i), 'maj', maj, ...k.flatMap(c => [new firebase.firestore.FieldPath(...c), firebase.firestore.FieldValue.delete()]))), ...q.del.slice().reverse().map(p => w => w.delete(fs.doc(p)))];
           for (let i = 0; i < ops.length; i += 400) { const w = fs.batch(); ops.slice(i, i + 400).forEach(f => f(w)); await w.commit(); }
           for (const p of q.del) if (p.startsWith('seances/')) delete vieilles[p.slice(8)]; CR.close(); toast('Supprimé définitivement.');
         } catch (e) { b.disabled = false; toast(e?.code === 'permission-denied' ? 'Refusé : seul un responsable peut supprimer définitivement.' : 'La suppression n’est pas terminée. Vérifiez la connexion, puis recommencez.'); }
