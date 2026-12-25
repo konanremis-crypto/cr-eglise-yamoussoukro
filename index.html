@@ -94,7 +94,7 @@ h2{font-size:21px;margin-bottom:10px!important}.sec{margin-bottom:28px}
 tr.cat td{font:700 15px Montserrat,system-ui,sans-serif;padding-top:20px;text-align:left}
 .ser table{min-width:1180px}.ser .in{width:74px;text-align:center;padding:6px}.ser td{padding:6px 5px;text-align:center}.ser th{text-align:center;padding:8px 5px}.ser td:first-child,.ser th:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
 .tiles.home{grid-template-columns:1fr 1fr;gap:18px;margin:0}.home .tile{min-height:min(34vh,300px);justify-content:center;align-items:center;text-align:center;gap:18px;border-radius:22px}.home .tile:not(.glob){min-height:min(23vh,210px)}.home .glob{grid-column:1/-1;justify-self:center;width:min(100%,68%);min-height:min(30vh,280px)}.home .tile svg{display:block;width:64px;height:64px}.home .glob svg{width:92px;height:92px}.home .glob b{font-size:clamp(28px,3.6vw,46px)}.home .tile b{font-size:clamp(22px,2.6vw,34px)}
-.duo .tile:not(.glob){min-height:min(46vh,380px)}.home.duo .tile span{font-size:17px;max-width:22em}.fil{margin-bottom:8px}.fil a{color:inherit;font-weight:600;display:inline-block;padding:6px 0}
+.duo .tile:not(.glob){min-height:min(46vh,380px)}.home.duo .tile span{font-size:17px;max-width:22em}.fil{position:sticky;top:0;z-index:5;margin:-10px calc(-1*clamp(16px,3vw,40px)) 8px;padding:8px clamp(16px,3vw,40px);background:var(--bg)}html:has(.fil){scroll-padding:80px 0 90px}.fil a{display:flex;width:fit-content;max-width:100%;align-items:center;gap:12px;min-height:54px;padding:6px 22px 6px 14px;border-radius:14px;background:#1a43b8;border:2px solid #f3c34e;color:#fff;text-decoration:none;box-shadow:0 8px 20px -8px #0a1f4d}.fil a:hover{background:#2553d6}.fil a:active{transform:scale(.98)}.fil svg{width:28px;height:28px;flex:none;fill:none;stroke:#f3c34e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.fil span{min-width:0}.fil b{display:block;font:800 19px/1.15 Montserrat,system-ui,sans-serif}.fil small{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:899px){.fil{top:56px}html:has(.fil){scroll-padding-top:136px}}
 .fr{display:flex;align-items:center;gap:10px;margin-bottom:8px}.fr b{min-width:9.5em;text-align:center}.frise{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-bottom:20px}.frise button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:58px;padding:6px 2px;line-height:1.25}.frise button:hover{border-color:var(--mut)}.frise b{display:block}.frise small{display:block;font-size:13px;color:var(--mut)}.frise button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}.frise button[aria-pressed=true] small{color:#f1f0ec}
 .lien{border:0;background:none;padding:0;min-height:36px;font-weight:600;text-decoration:underline;text-align:left;white-space:nowrap}
 @media(max-width:1180px){.frise{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:640px){.tiles.home{grid-template-columns:minmax(0,1fr);gap:12px}.home .tile:not(.glob){min-height:calc((100svh - 240px)/5.6)}.duo .tile:not(.glob){min-height:150px;flex-wrap:wrap}.home.duo .tile span{flex-basis:100%}.home .glob{width:100%;min-height:calc((100svh - 240px)/4)}.home .glob svg{width:62px!important;height:62px!important}.home .tile{flex-direction:row;justify-content:flex-start;padding:18px 22px;text-align:left}.home .tile svg{width:46px;height:46px}.frise{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -174,7 +174,7 @@ body{background:radial-gradient(1000px 460px at 85% -120px,light-dark(#f3c34e1c,
 (function () {
   'use strict';
   const CFG = {"apiKey":"AIzaSyBgnLhTsBJD1b-cYgwvwCksAtxe8wF9qYk","authDomain":"cr-eglise-yamoussoukro.firebaseapp.com","projectId":"cr-eglise-yamoussoukro","storageBucket":"cr-eglise-yamoussoukro.firebasestorage.app","messagingSenderId":"670719934741","appId":"1:670719934741:web:89cb3c270737cfef86291c"};
-  const VERSION = '3776cc39cc7d';
+  const VERSION = '2f48e0cc768e';
   const ADMIN = { mail: 'gbangbo.konan@hydragecinternational.com', nom: 'KONAN Gbangbo Rémis' };
   const SOURCE = window.CR_SOURCE || ''; /* ouvert depuis LWS : la dernière version est lue sur GitHub */
   const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
@@ -382,8 +382,8 @@ body{background:radial-gradient(1000px 460px at 85% -120px,light-dark(#f3c34e1c,
     nav: l => resp() ? l('utilisateurs', 'Utilisateurs') : '',
     page() {
       if (!resp()) return '<p class="empty">Cette page est réservée aux responsables.</p>';
-      const { head, btn } = CR;
-      return head('Utilisateurs', 'Chaque personne a son propre accès.', btn('xnew', 'Ajouter une personne', '', 'pri')) +
+      const { head, btn, fil } = CR;
+      return fil('Accueil', 'accueil') + head('Utilisateurs', 'Chaque personne a son propre accès.', btn('xnew', 'Ajouter une personne', '', 'pri')) +
         membres.slice().sort((a, b) => String(a.nom).localeCompare(b.nom, 'fr')).map(m => `<button type="button" class="row" data-a="xmod" data-u="${E(m.uid)}"><span><b>${E(m.nom)}</b><small>${E(lisible(m.mail))}</small></span><span class="sm">${RC[m.role] || ''}</span><span class="chip ${m.actif === false ? 'r' : m.mustChange ? 'e' : 't'}">${m.actif === false ? 'Désactivé' : m.mustChange ? 'Pas encore connecté' : 'Actif'}</span></button>`).join('') +
         `<section class="sec" style="margin-top:34px"><h2>Sauvegarde</h2><p class="mut">Gardez une copie de toutes les données, ou reprenez celles d’un fichier.</p><div class="acts" style="margin-top:10px">${btn('xexp', 'Télécharger une copie')}${IMP('Reprendre un fichier')}</div></section>`;
     },
@@ -758,7 +758,7 @@ function docPart(esp, k) {
 }
 
 /* ---------- Pages ---------- */
-const fil = (t, h) => `<p class="fil"><a href="#${h}">‹ ${t}</a></p>`;
+const fil = (t, h) => `<p class="fil"><a href="#${h}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span><b>Retour</b><small>${t}</small></span></a></p>`;
 const nav = (t, l) => `<div class="mo mn"><button type="button" data-a="pas" data-n="-1" aria-label="${l} précédent">‹</button><span>${t}</span><button type="button" data-a="pas" data-n="1" aria-label="${l} suivant">›</button></div>`;
 const barre = per => `<div class="flt" style="align-items:center"><div class="seg" role="group" aria-label="Période">${[['mois', 'Mois'], ['trim', 'Trimestre'], ['an', 'Année']].map(([q, t]) => `<button type="button" data-a="per" data-v="${q}" aria-pressed="${S.per === q}">${t}</button>`).join('')}</div>${nav(per, S.per === 'an' ? 'Année' : S.per === 'trim' ? 'Trimestre' : 'Mois')}</div>`;
 const ICB = '<svg viewBox="0 0 48 48"><path d="M6 42h36M11 42V26h7v16M21 42V14h7v28M31 42V20h7v22"/></svg>', ICS = '<svg viewBox="0 0 48 48"><path d="M9 6h22l8 8v28H9zM31 6v8h8M16 22h16M16 29h16M16 36h9"/></svg>';
@@ -1244,7 +1244,7 @@ async function demarrer(s) {
 /* version en ligne : connexion, utilisateurs et synchronisation (source/enligne/cloud.js) */
 if (window.CR_EXT) {
   Object.assign(A, CR_EXT.actions, { close: () => A.fermer() }); const ouvre = (id, v) => modal({ k: 'ext', id, v });
-  window.CR = { toast, render, sync, btn, open: ouvre, close: () => { modal(null); render(1); }, modal: () => S.modal?.v, envoyer: (txt, num) => modal({ k: 'envoi', txt, num }),
+  window.CR = { fil, toast, render, sync, btn, open: ouvre, close: () => { modal(null); render(1); }, modal: () => S.modal?.v, envoyer: (txt, num) => modal({ k: 'envoi', txt, num }),
     head: (t, s = '', b = '') => `<div class="vh"><div><h1>${t}</h1>${s ? `<p class="mut">${s}</p>` : ''}</div>${b}</div>`,
     fld: (k, l, v, w) => `<label class="f ${w ? 'w' : ''}"><span>${l}</span><input class="in" id="m-${k}" data-m="${k}" autocomplete="off" value="${E(v ?? '')}"></label>`,
     refus: (path, d) => { const { maj, ...p } = d; if (!S.conf.some(y => y.path === path)) S.conf.push({ path, p, t: Date.now() }); render(); },

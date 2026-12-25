@@ -185,7 +185,7 @@ function docPart(esp, k) {
 }
 
 /* ---------- Pages ---------- */
-const fil = (t, h) => `<p class="fil"><a href="#${h}">‹ ${t}</a></p>`;
+const fil = (t, h) => `<p class="fil"><a href="#${h}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span><b>Retour</b><small>${t}</small></span></a></p>`;
 const nav = (t, l) => `<div class="mo mn"><button type="button" data-a="pas" data-n="-1" aria-label="${l} précédent">‹</button><span>${t}</span><button type="button" data-a="pas" data-n="1" aria-label="${l} suivant">›</button></div>`;
 const barre = per => `<div class="flt" style="align-items:center"><div class="seg" role="group" aria-label="Période">${[['mois', 'Mois'], ['trim', 'Trimestre'], ['an', 'Année']].map(([q, t]) => `<button type="button" data-a="per" data-v="${q}" aria-pressed="${S.per === q}">${t}</button>`).join('')}</div>${nav(per, S.per === 'an' ? 'Année' : S.per === 'trim' ? 'Trimestre' : 'Mois')}</div>`;
 const ICB = '<svg viewBox="0 0 48 48"><path d="M6 42h36M11 42V26h7v16M21 42V14h7v28M31 42V20h7v22"/></svg>', ICS = '<svg viewBox="0 0 48 48"><path d="M9 6h22l8 8v28H9zM31 6v8h8M16 22h16M16 29h16M16 36h9"/></svg>';
@@ -671,7 +671,7 @@ async function demarrer(s) {
 /* version en ligne : connexion, utilisateurs et synchronisation (source/enligne/cloud.js) */
 if (window.CR_EXT) {
   Object.assign(A, CR_EXT.actions, { close: () => A.fermer() }); const ouvre = (id, v) => modal({ k: 'ext', id, v });
-  window.CR = { toast, render, sync, btn, open: ouvre, close: () => { modal(null); render(1); }, modal: () => S.modal?.v, envoyer: (txt, num) => modal({ k: 'envoi', txt, num }),
+  window.CR = { fil, toast, render, sync, btn, open: ouvre, close: () => { modal(null); render(1); }, modal: () => S.modal?.v, envoyer: (txt, num) => modal({ k: 'envoi', txt, num }),
     head: (t, s = '', b = '') => `<div class="vh"><div><h1>${t}</h1>${s ? `<p class="mut">${s}</p>` : ''}</div>${b}</div>`,
     fld: (k, l, v, w) => `<label class="f ${w ? 'w' : ''}"><span>${l}</span><input class="in" id="m-${k}" data-m="${k}" autocomplete="off" value="${E(v ?? '')}"></label>`,
     refus: (path, d) => { const { maj, ...p } = d; if (!S.conf.some(y => y.path === path)) S.conf.push({ path, p, t: Date.now() }); render(); },
