@@ -177,7 +177,7 @@
   const vides = () => { try { return JSON.parse(localStorage.getItem('cr-eglise-vides:' + me?.uid) || '{}'); } catch { return {}; } };
   const noteVide = (n, v) => { const o = vides(); if (!!o[n] === v) return; if (v) o[n] = 1; else delete o[n]; try { localStorage.setItem('cr-eglise-vides:' + me?.uid, JSON.stringify(o)); } catch { /* stockage fermé */ } };
   const lire = (q, n = '') => ({
-    where: (a, b, c) => lire(q.where(a, b, c), n + ':' + c), limit: k => lire(q.limit(k), n), doc: id => ({ id: id || fs.collection('x').doc().id }),
+    where: (a, b, c) => lire(q.where(a, b, c), n + ':' + c), limit: k => lire(q.limit(k), n), get: () => q.get(), doc: id => ({ id: id || fs.collection('x').doc().id }),
     onSnapshot(ok, ko) { let t, der; const suivi = { att: false, loin: false }; suivis.add(suivi); if (n && vides()[n]) setTimeout(() => der || ok({ docs: [], metadata: { fromCache: false, prov: true } }), 0); const un = q.onSnapshot({ includeMetadataChanges: true }, s => { der = s; clearTimeout(t); suivi.att = !!s.metadata.hasPendingWrites; if (!s.metadata.fromCache) { suivi.loin = false; if (n) noteVide(n, !s.docs.length); } ok(s); bandeau(); if (s.metadata.fromCache) t = setTimeout(() => { suivi.loin = true; bandeau(); ok({ docs: der.docs, metadata: { fromCache: false, prov: true } }); }, navigator.onLine === false ? 300 : 5000); }, ko); return () => { clearTimeout(t); suivis.delete(suivi); un(); }; }
   });
   const db = { collection: c => lire(fs.collection(c), c), doc: p => ({ set: d => ecrire(p, d), update: d => ecrire(p, d), get: async () => ({ exists: false }) }) }; /* écrire fusionne toujours : inutile de lire avant */

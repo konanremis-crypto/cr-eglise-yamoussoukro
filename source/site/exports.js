@@ -12,7 +12,7 @@ const Exports = (() => {
     s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; ko(new Error('chargement')); };
     document.head.append(s);
   });
-  const txt = v => v === null || v === undefined ? '' : String(v).replace(/[\u202f\u00a0]/g, ' ');
+  const txt = v => v === null || v === undefined ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v).replace(/[\u202f\u00a0]/g, ' ');
 
   async function docx(d) {
     for (const s of CDN.docx) await load(s);
@@ -67,7 +67,7 @@ const Exports = (() => {
           doc.autoTable({
             startY: y, margin: { left: M, right: M, top: M, bottom: 14 }, head: [b.tete.map(txt)], body: b.lignes.map(r => r.map(txt)), theme: 'grid', rowPageBreak: 'avoid',
             styles: { font: 'helvetica', fontSize: n > 10 ? 7 : n > 7 ? 8 : 10, cellPadding: 1.5, halign: b.gauche ? 'left' : 'center', textColor: 20, lineColor: 150, lineWidth: .15, overflow: 'linebreak' },
-            headStyles: { fillColor: [239, 235, 221], textColor: 20, fontStyle: 'bold' }, columnStyles: b.larg ? Object.fromEntries(b.larg.map((x, i) => [i, { cellWidth: (W - 2 * M) * x / 100 }])) : { 0: { halign: 'left', cellWidth: n > 7 ? 32 : 'auto' } },
+            headStyles: { fillColor: [239, 235, 221], textColor: 20, fontStyle: 'bold' }, columnStyles: b.larg ? Object.fromEntries(b.larg.map((x, i) => [i, { cellWidth: (W - 2 * M) * x / 100, ...(i ? {} : { halign: 'left' }) }])) : { 0: { halign: 'left', cellWidth: n > 7 ? 32 : 'auto' } },
             didParseCell: c => { if (b.total && c.section === 'body' && c.row.index === b.lignes.length - 1) c.cell.styles.fontStyle = 'bold'; }
           });
           y = doc.lastAutoTable.finalY + 4;
