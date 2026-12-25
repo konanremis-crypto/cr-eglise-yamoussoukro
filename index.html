@@ -198,7 +198,7 @@ main:has(>.deux2) .vh,.deux2 .tile>*{position:relative;z-index:2}.deux2 .tile{is
 (function () {
   'use strict';
   const CFG = {"apiKey":"AIzaSyBgnLhTsBJD1b-cYgwvwCksAtxe8wF9qYk","authDomain":"cr-eglise-yamoussoukro.firebaseapp.com","projectId":"cr-eglise-yamoussoukro","storageBucket":"cr-eglise-yamoussoukro.firebasestorage.app","messagingSenderId":"670719934741","appId":"1:670719934741:web:89cb3c270737cfef86291c"};
-  const VERSION = '94261ef9c9ae';
+  const VERSION = '296254fff8dc';
   const ADMIN = { mail: 'gbangbo.konan@hydragecinternational.com', nom: 'KONAN Gbangbo Rémis' };
   const SOURCE = window.CR_SOURCE || ''; /* ouvert depuis LWS : la dernière version est lue sur GitHub */
   const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
@@ -673,7 +673,6 @@ const PART = {
   evangelisations: { t: 'Évangélisations', c: '#b3261e', ens: 1, f: ['theme', 'dirige', 'coord', 'temo'], n: ['adu', 'agn', 'inv', 'eng', 'gue'], un: 'évangélisation', pl: 'évangélisations', le: 'l’évangélisation', noter: 'Noter une évangélisation', i: '<svg viewBox="0 0 48 48"><path d="M8 20v8h7l17 9V11L15 20zM15 28l3 12h5l-2-9M38 18c3 3 3 9 0 12"/></svg>' },
   cultes: { t: 'Cultes d’ensemble', c: '#1a43b8', ens: 1, f: ['theme', 'dirige', 'coord', 'temo'], n: ['adu', 'agn', 'inv', 'eng', 'gue'], un: 'culte d’ensemble', pl: 'cultes d’ensemble', le: 'le culte d’ensemble', noter: 'Noter un culte d’ensemble', i: ESP.eglise.i },
   dirigeants: { t: 'Réunions des dirigeants', c: '#4a5568', ens: 1, f: ['theme', 'dirige'], n: ['hom', 'fem', 'agn'], un: 'réunion des dirigeants', pl: 'réunions des dirigeants', le: 'la réunion des dirigeants', noter: 'Noter une réunion des dirigeants', i: '<svg viewBox="0 0 48 48"><circle cx="24" cy="12" r="5"/><circle cx="9" cy="19" r="4"/><circle cx="39" cy="19" r="4"/><path d="M14 40c0-9 3-17 10-17s10 8 10 17M3 38c0-6 2-11 6-11M45 38c0-6-2-11-6-11"/></svg>' },
-  ecsd: { t: 'École de la connaissance', c: '#0b6e55', ens: 1, f: ['theme', 'orateur', 'jour'], n: ['hom', 'fem', 'agn'], un: 'jour d’école', pl: 'jours d’école', le: 'le jour d’école', noter: 'Noter un jour d’école', i: GRP.ecoles.i },
   autres: { t: 'Autres rencontres', c: '#7a5200', ens: 1, f: ['nom', 'theme', 'dirige', 'orateur'], n: ['adu', 'agn', 'inv', 'eng'], un: 'rencontre', pl: 'rencontres', le: 'la rencontre', noter: 'Noter une rencontre', i: '<svg viewBox="0 0 48 48"><path d="M7 11h34v30H7zM7 19h34M16 6v9M32 6v9M17 30h14M24 24v12"/></svg>' }
 };
 /* Champs d'une réunion. Les nombres de SOMME s'additionnent pour donner les présents. */

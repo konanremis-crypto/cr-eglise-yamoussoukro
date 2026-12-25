@@ -123,7 +123,7 @@ function liste_(nom, titre, expl, tete, larg, lignes, o) {
 
 /* ---------- Le classeur ---------- */
 var GRP_ = { zones: 'Zones spirituelles', axes: 'Axes', deps: 'Départements', ecoles: 'Écoles' };
-var PART_ = { veillees: 'Veillées', enseignements: 'Enseignements', sieges: 'Sièges de prière', croisades: 'Croisade de prière', reveil: 'Prière de Réveil', evangelisations: 'Évangélisations', cultes: 'Cultes d’ensemble', dirigeants: 'Réunions des dirigeants', ecsd: 'École de la connaissance', autres: 'Autres rencontres' };
+var PART_ = { veillees: 'Veillées', enseignements: 'Enseignements', sieges: 'Sièges de prière', croisades: 'Croisade de prière', reveil: 'Prière de Réveil', evangelisations: 'Évangélisations', cultes: 'Cultes d’ensemble', dirigeants: 'Réunions des dirigeants', autres: 'Autres rencontres' };
 var ACT_ = { salN: 'Évangélisations en salle', salI: 'Total invités', salE: 'Engagés en salle', actN: 'Autres actions', actC: 'Total contactés', actE: 'Engagés autres actions', rep: 'Repentances détaillées', int: 'Intégrés', bap: 'Baptêmes', bri: 'Brisements de liens', dot: 'Dots', mar: 'Mariages célébrés', nai: 'Naissances', dec: 'Décès' }, JT_ = { j40: '40JC', j29: '29 à 39JC', j22: '22 à 28JC', j15: '15 à 21JC', j08: '08 à 14JC', j04: '04 à 07JC', j01: '01 à 03JC' }, FI_ = { dim: 'Dîmes', fe: 'FE', fmi: 'FMI', fg: 'FG', fmn: 'FMN', rtvc: 'RTVC', fj: 'FJ' }, CRK_ = ['LB', 'LC', 'RDQD', 'PS', 'PG', 'RS', 'Jeûne'];
 
 function classeur(D, maintenant, quand) {
@@ -157,7 +157,7 @@ function classeur(D, maintenant, quand) {
   var fA = liste_('Effectifs par assemblée', 'Effectifs par assemblée ou localité', 'Une ligne par assemblée. Certains mois, l’effectif n’est connu que pour toute la zone : il est alors dans « Effectifs par entité ».', ['Groupe', 'Entité', 'Sous-zone', 'Assemblée ou localité', 'Dirigeant', 'Contact du dirigeant'].concat(mois.map(lm_)), [22, 26, 22, 30, 30, 20].concat(mois.map(function () { return 14; })), lA, { figeC: 4, coul: 'B04600' });
 
   /* --- Réunions --- */
-  var S = K(D.seances).map(function (i) { return D.seances[i]; }).filter(function (a) { return a && a.date; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), viv = S.filter(function (a) { return !a.supprime; });
+  var S = K(D.seances).map(function (i) { return D.seances[i]; }).filter(function (a) { return a && a.date && PART_[a.part]; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }), viv = S.filter(function (a) { return !a.supprime; });
   var tR = [['jour', 'Jour n°'], ['heure', 'Heure'], ['theme', 'Thème abordé'], ['dirige', 'Dirigée par'], ['orateur', 'Orateur'], ['coord', 'Coordination'], ['temo', 'Témoignages de']], nR = [['hom', 'Hommes'], ['fem', 'Femmes'], ['adu', 'Adultes'], ['agn', 'Agneaux'], ['inv', 'Invités'], ['eng', 'Engagés'], ['nt', 'Témoignages'], ['gue', 'Guérisons'], ['presents', 'Total des présents'], ['minutes', 'Durée (minutes)']];
   var ligR = function (a) { return [jour(a.date), jour(a.fin && a.fin !== a.date ? a.fin : ''), c_(PART_[a.part] || a.part), c_(a.nom || '', 'tw'), c_(a.lieu || '')].concat(tR.map(function (k) { return c_(a[k[0]] || '', 'tw'); })).concat(nR.map(function (k) { return nb(a[k[0]]); })).concat([c_(a.note || '', 'tw')]); };
   var teR = ['Date', 'Dernier jour', 'Rubrique', 'Nom de la rencontre', 'Lieu'].concat(tR.map(function (k) { return k[1]; })).concat(nR.map(function (k) { return k[1]; })).concat(['Observations']), laR = [13, 13, 26, 34, 22, 9, 10, 36, 26, 26, 26, 26].concat(nR.map(function () { return 11; })).concat([44]);
