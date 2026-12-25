@@ -109,7 +109,7 @@ tr.cat td{font:700 15px Montserrat,system-ui,sans-serif;padding-top:20px;text-al
 @media(max-width:1000px){.g3,.g2{grid-template-columns:minmax(0,1fr);gap:0}}
 
 .xl{max-height:calc(100svh - 250px);min-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}.xl table{min-width:900px;border-collapse:separate;border-spacing:0}.xl th{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;padding:8px 10px;border-right:1px solid #ffffff30}.xl th,.xl td{text-align:left}.xl td{padding:0;border-right:1px solid var(--line)}.xl :is(th,td):first-child{position:sticky;left:0;width:44px;min-width:44px;text-align:center;color:var(--mut);background:var(--bg2)}.xl :is(th,td):nth-child(2){position:sticky;left:44px;min-width:200px}.xl td:nth-child(2){background:var(--card);z-index:1}.xl th:is(:first-child,:nth-child(2)){z-index:3;background:var(--navy);color:#fff}
-.xl :is(input,select){width:100%;min-height:44px;border:0;background:none;color:inherit;font:inherit;padding:0 10px}.xl :is(input,select):focus{outline:3px solid #f3c34e;outline-offset:-3px}.xl option{color:#111;background:#fff}.xl td:last-child{width:46px;border-right:0}.xl td button{width:44px;height:44px;border:0;background:none;color:#b3261e;font-size:22px}.xl .vide td button{visibility:hidden}[aria-pressed=true].btn{outline:2px solid #f3c34e}@media(max-width:640px){.xl :is(th,td):nth-child(2){min-width:165px}.xl{max-height:calc(100svh - 300px)}}
+.xl :is(th,td):is(:nth-child(3),:nth-child(5)){min-width:150px}.xl :is(input,select){width:100%;min-height:44px;border:0;background:none;color:inherit;font:inherit;padding:0 10px}.xl :is(input,select):focus{outline:3px solid #f3c34e;outline-offset:-3px}.xl option{color:#111;background:#fff}.xl td:last-child{width:46px;border-right:0}.xl td button{width:44px;height:44px;border:0;background:none;color:#b3261e;font-size:22px}.xl .vide td button{visibility:hidden}[aria-pressed=true].btn{outline:2px solid #f3c34e}@media(max-width:640px){.xl :is(th,td):nth-child(2){min-width:165px}.xl{max-height:calc(100svh - 300px)}}
 
 /* ambiance : bleus lumineux d'une même famille, l'or pour l'essentiel */
 body{background:radial-gradient(1000px 460px at 85% -120px,light-dark(#f3c34e1c,#1a43b845),transparent 70%) no-repeat,var(--bg)}
@@ -198,7 +198,7 @@ main:has(>.deux2) .vh,.deux2 .tile>*{position:relative;z-index:2}.deux2 .tile{is
 (function () {
   'use strict';
   const CFG = {"apiKey":"AIzaSyBgnLhTsBJD1b-cYgwvwCksAtxe8wF9qYk","authDomain":"cr-eglise-yamoussoukro.firebaseapp.com","projectId":"cr-eglise-yamoussoukro","storageBucket":"cr-eglise-yamoussoukro.firebasestorage.app","messagingSenderId":"670719934741","appId":"1:670719934741:web:89cb3c270737cfef86291c"};
-  const VERSION = 'a3f453b0c567';
+  const VERSION = 'c70140153c89';
   const ADMIN = { mail: 'gbangbo.konan@hydragecinternational.com', nom: 'KONAN Gbangbo Rémis' };
   const SOURCE = window.CR_SOURCE || ''; /* ouvert depuis LWS : la dernière version est lue sur GitHub */
   const ROLES = { lecteur: 'Lecteur : consulte seulement', missionnaire: 'Missionnaire : remplit et modifie les CR', responsable: 'Responsable : tout, y compris les utilisateurs' };
@@ -969,8 +969,14 @@ const tabT = (p, W = mots(p)) => [['Effectifs', [['disA', W.dis + ' au début'],
 const ligT = p => { const [ts] = perT(); return p.startsWith('u_') ? anT().map(t => [nomT(t), aggT([p.slice(2)], [t]), '']) : ents(p, ts).map(u => [unite(u).nom, aggT([u], ts), u]); };
 const ligE = (p, ts) => p === 'belier' ? ents('g_ecoles', ts).map(u => [unite(u).nom, aggT([u], ts), u]) : [];
 const cellT = (k, v) => k === 'disV' ? vsg(v) : aff(v);
+/* liste des membres d'une assemblée : adultes, puis agneaux, comme dans les listes de la zone */
+function docL(u) {
+  const x = unite(u), l = lignesM(u), P = [['Adultes', 'Adulte'], ['Agneaux', 'Agneau'], ['Adulte ou agneau à préciser', '']].map(([t, a]) => [t, l.filter(([, y]) => (y.a || '') === a)]).filter(z => z[1].length), col = LC.filter(([k]) => k !== 'a' && (k !== 'fc' || l.some(([, y]) => y.fc))), w = [4, ...col.map(c => c[2])], W = sum(w);
+  return { fichier: `Membres_${slug(x.nom)}_${jour()}`, paysage: true, parties: [{ nom: 'Membres', blocs: [{ t: 'titre', x: `Liste des membres : ${x.nom}`.toUpperCase() }, { t: 'p', x: [`CMCI, ${ESP.eglise.n}${deEnt(x.esp) ? ` : ${infoE(x.esp).n}` : ''}`, x.dir && `Dirigeant : ${x.dir}${x.contact ? `, ${x.contact}` : ''}`, `Liste du ${dc(jour())}`, resuL(u)].filter(Boolean).join('\n') },
+    ...P.flatMap(([t, z]) => [{ t: 'h', x: `${t} : ${z.length}` }, tbl(['N°', ...col.map(c => c[1])], z.map(([, y], i) => [i + 1, ...col.map(([k]) => y[k] || '')]), { gauche: true, larg: w.map(v => v / W * 100) })])] }] };
+}
 function docT(p) {
-  if (p.startsWith('l_')) { const u = p.slice(2); return { fichier: `Membres_${slug(unite(u).nom)}`, paysage: true, parties: [{ nom: 'Membres', blocs: [{ t: 'titre', x: `Membres : ${unite(u).nom}` }, { t: 'p', x: resuL(u) }, tbl(LC.map(c => c[1]), lignesM(u).map(([, x]) => LC.map(([k]) => x[k] || '')), { larg: LC.map(c => c[2]) })] }] }; }
+  if (p.startsWith('l_')) return docL(p.slice(2));
   if (p.startsWith('m_')) return { fichier: `Effectifs_${slug(nomM(p.slice(2)))}_${slug(periode()[1])}`, paysage: true, parties: partiesM(p.slice(2)) };
   const [ts, per] = perT();
   if (p.startsWith('u_')) { const u = p.slice(2), l = ts.filter(t => garniT(u, t)); return { fichier: `CR_${slug(unite(u).nom)}_${slug(per)}`, parties: (l.length ? l : [TM()]).map(t => ({ nom: nomT(t), blocs: blocsTrim(u, t) })) }; }
@@ -1341,7 +1347,7 @@ function vueL(u) {
   const x = D.unites[u], e = x?.esp, retour = x && deEnt(e) ? [infoE(e).n, lienE(e, 'effectifs', 'saisie')] : ['Accueil', 'accueil'];
   if (!x || !aMembres()) return fil(...retour) + `<p class="empty">${x ? 'La liste des membres est réservée aux missionnaires et aux responsables.' : 'Cette assemblée n’existe plus.'}</p>`;
   const l = lignesM(u);
-  return fil(...retour) + `<div class="vh"><div><h1>Membres : ${E(x.nom)}</h1><p class="mut" id="lr">${resuL(u)}</p></div><div class="acts">${btn('azl', 'Trier de A à Z', `aria-pressed="${!!S.az}"`)}${l.length ? btn('export', 'Télécharger', `data-t="l_${E(u)}"`) : ''}</div></div>
+  return fil(...retour) + `<div class="vh"><div><h1>Membres : ${E(x.nom)}</h1><p class="mut" id="lr">${resuL(u)}</p></div><div class="acts">${btn('azl', 'Trier de A à Z', `aria-pressed="${!!S.az}"`)}</div></div>${l.length ? `<div class="flt" style="align-items:center;margin-bottom:12px"><b>Télécharger la liste</b><div class="acts">${[['docx', 'Word'], ['xlsx', 'Excel'], ['pdf', 'PDF']].map(([f, t]) => btn('listf', t, `data-f="${f}" data-u="${E(u)}"`, f === 'docx' ? 'pri' : '')).join('')}</div></div>` : ''}
 <div class="scroll xl"><table><thead><tr><th>N°</th>${LC.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody id="xl">${l.map(([r, y], i) => ligneL(i + 1, r, y)).join('')}${blancs(l.length ? 3 : 8, l.length)}</tbody></table></div><div class="acts">${btn('plusl', '+ Ajouter des lignes')}</div><p class="mut" style="margin-top:12px">Écrivez dans les cases, tout s’enregistre seul. Vous pouvez aussi copier des lignes dans Excel et les coller ici, dans la première case voulue. Cette liste ne change pas l’effectif du mois.</p>`;
 }
 const ordreL = u => Math.max(0, ...Object.values(D.listes[u]?.m || {}).map(x => x.o || 0)) + 1;
@@ -1429,6 +1435,7 @@ const A = {
   async copier() { try { await navigator.clipboard.writeText(S.modal.txt); toast('Message copié'); } catch { toast('La copie a été refusée par le navigateur.'); } },
   export: d => dl ? modal({ k: 'export', t: d.t, e: d.e, p: d.k }) : toast('Le téléchargement n’est pas disponible ici.'),
   fmt(d) { const q = S.modal; return A.ecrisF(q.t === 'G' ? docG() : q.t ? docT(q.t) : docPart(q.e, q.p), d.f); },
+  async listf(d, b) { if (!dl) return toast('Le téléchargement n’est pas disponible ici.'); const t = b.textContent; b.disabled = true; b.textContent = 'Préparation…'; try { const doc = docL(d.u); await dl.save({ filename: `${doc.fichier}.${d.f}`, data: await Exports[d.f](doc) }); toast('Fichier prêt'); } catch (x) { console.warn(x); toast('Le fichier n’a pas été préparé. Vérifiez la connexion, puis réessayez.'); } b.disabled = false; b.textContent = t; },
   azl() { S.az = !S.az; render(1); }, plusl() { const n = $('xl').children.length; $('xl').insertAdjacentHTML('beforeend', blancs(10, n)); $('xl').children[n].querySelector('input').focus(); },
   oter(d) { const u = page.slice(2), n = D.listes[u]?.m?.[d.r]?.n; if (!D.listes[u]?.m?.[d.r]) return; put('listes', u, { m: { [d.r]: { supprime: true, supLe: new Date().toISOString(), supPar: window.CR_EXT?.nom?.() || '' } } }); render(1); toast(`${n || 'Ligne'} : mise dans la corbeille`, () => { put('listes', u, { m: { [d.r]: { supprime: false } } }); render(1); }); },
   confok(d) { const c = S.conf.splice(+d.i, 1)[0]; put(...c.path.split('/'), c.p); render(1); }, confno(d) { const c = S.conf.splice(+d.i, 1)[0]; noter(c.path); render(1); }

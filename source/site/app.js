@@ -320,8 +320,14 @@ const tabT = (p, W = mots(p)) => [['Effectifs', [['disA', W.dis + ' au début'],
 const ligT = p => { const [ts] = perT(); return p.startsWith('u_') ? anT().map(t => [nomT(t), aggT([p.slice(2)], [t]), '']) : ents(p, ts).map(u => [unite(u).nom, aggT([u], ts), u]); };
 const ligE = (p, ts) => p === 'belier' ? ents('g_ecoles', ts).map(u => [unite(u).nom, aggT([u], ts), u]) : [];
 const cellT = (k, v) => k === 'disV' ? vsg(v) : aff(v);
+/* liste des membres d'une assemblée : adultes, puis agneaux, comme dans les listes de la zone */
+function docL(u) {
+  const x = unite(u), l = lignesM(u), P = [['Adultes', 'Adulte'], ['Agneaux', 'Agneau'], ['Adulte ou agneau à préciser', '']].map(([t, a]) => [t, l.filter(([, y]) => (y.a || '') === a)]).filter(z => z[1].length), col = LC.filter(([k]) => k !== 'a' && (k !== 'fc' || l.some(([, y]) => y.fc))), w = [4, ...col.map(c => c[2])], W = sum(w);
+  return { fichier: `Membres_${slug(x.nom)}_${jour()}`, paysage: true, parties: [{ nom: 'Membres', blocs: [{ t: 'titre', x: `Liste des membres : ${x.nom}`.toUpperCase() }, { t: 'p', x: [`CMCI, ${ESP.eglise.n}${deEnt(x.esp) ? ` : ${infoE(x.esp).n}` : ''}`, x.dir && `Dirigeant : ${x.dir}${x.contact ? `, ${x.contact}` : ''}`, `Liste du ${dc(jour())}`, resuL(u)].filter(Boolean).join('\n') },
+    ...P.flatMap(([t, z]) => [{ t: 'h', x: `${t} : ${z.length}` }, tbl(['N°', ...col.map(c => c[1])], z.map(([, y], i) => [i + 1, ...col.map(([k]) => y[k] || '')]), { gauche: true, larg: w.map(v => v / W * 100) })])] }] };
+}
 function docT(p) {
-  if (p.startsWith('l_')) { const u = p.slice(2); return { fichier: `Membres_${slug(unite(u).nom)}`, paysage: true, parties: [{ nom: 'Membres', blocs: [{ t: 'titre', x: `Membres : ${unite(u).nom}` }, { t: 'p', x: resuL(u) }, tbl(LC.map(c => c[1]), lignesM(u).map(([, x]) => LC.map(([k]) => x[k] || '')), { larg: LC.map(c => c[2]) })] }] }; }
+  if (p.startsWith('l_')) return docL(p.slice(2));
   if (p.startsWith('m_')) return { fichier: `Effectifs_${slug(nomM(p.slice(2)))}_${slug(periode()[1])}`, paysage: true, parties: partiesM(p.slice(2)) };
   const [ts, per] = perT();
   if (p.startsWith('u_')) { const u = p.slice(2), l = ts.filter(t => garniT(u, t)); return { fichier: `CR_${slug(unite(u).nom)}_${slug(per)}`, parties: (l.length ? l : [TM()]).map(t => ({ nom: nomT(t), blocs: blocsTrim(u, t) })) }; }
@@ -692,7 +698,7 @@ function vueL(u) {
   const x = D.unites[u], e = x?.esp, retour = x && deEnt(e) ? [infoE(e).n, lienE(e, 'effectifs', 'saisie')] : ['Accueil', 'accueil'];
   if (!x || !aMembres()) return fil(...retour) + `<p class="empty">${x ? 'La liste des membres est réservée aux missionnaires et aux responsables.' : 'Cette assemblée n’existe plus.'}</p>`;
   const l = lignesM(u);
-  return fil(...retour) + `<div class="vh"><div><h1>Membres : ${E(x.nom)}</h1><p class="mut" id="lr">${resuL(u)}</p></div><div class="acts">${btn('azl', 'Trier de A à Z', `aria-pressed="${!!S.az}"`)}${l.length ? btn('export', 'Télécharger', `data-t="l_${E(u)}"`) : ''}</div></div>
+  return fil(...retour) + `<div class="vh"><div><h1>Membres : ${E(x.nom)}</h1><p class="mut" id="lr">${resuL(u)}</p></div><div class="acts">${btn('azl', 'Trier de A à Z', `aria-pressed="${!!S.az}"`)}</div></div>${l.length ? `<div class="flt" style="align-items:center;margin-bottom:12px"><b>Télécharger la liste</b><div class="acts">${[['docx', 'Word'], ['xlsx', 'Excel'], ['pdf', 'PDF']].map(([f, t]) => btn('listf', t, `data-f="${f}" data-u="${E(u)}"`, f === 'docx' ? 'pri' : '')).join('')}</div></div>` : ''}
 <div class="scroll xl"><table><thead><tr><th>N°</th>${LC.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody id="xl">${l.map(([r, y], i) => ligneL(i + 1, r, y)).join('')}${blancs(l.length ? 3 : 8, l.length)}</tbody></table></div><div class="acts">${btn('plusl', '+ Ajouter des lignes')}</div><p class="mut" style="margin-top:12px">Écrivez dans les cases, tout s’enregistre seul. Vous pouvez aussi copier des lignes dans Excel et les coller ici, dans la première case voulue. Cette liste ne change pas l’effectif du mois.</p>`;
 }
 const ordreL = u => Math.max(0, ...Object.values(D.listes[u]?.m || {}).map(x => x.o || 0)) + 1;
@@ -780,6 +786,7 @@ const A = {
   async copier() { try { await navigator.clipboard.writeText(S.modal.txt); toast('Message copié'); } catch { toast('La copie a été refusée par le navigateur.'); } },
   export: d => dl ? modal({ k: 'export', t: d.t, e: d.e, p: d.k }) : toast('Le téléchargement n’est pas disponible ici.'),
   fmt(d) { const q = S.modal; return A.ecrisF(q.t === 'G' ? docG() : q.t ? docT(q.t) : docPart(q.e, q.p), d.f); },
+  async listf(d, b) { if (!dl) return toast('Le téléchargement n’est pas disponible ici.'); const t = b.textContent; b.disabled = true; b.textContent = 'Préparation…'; try { const doc = docL(d.u); await dl.save({ filename: `${doc.fichier}.${d.f}`, data: await Exports[d.f](doc) }); toast('Fichier prêt'); } catch (x) { console.warn(x); toast('Le fichier n’a pas été préparé. Vérifiez la connexion, puis réessayez.'); } b.disabled = false; b.textContent = t; },
   azl() { S.az = !S.az; render(1); }, plusl() { const n = $('xl').children.length; $('xl').insertAdjacentHTML('beforeend', blancs(10, n)); $('xl').children[n].querySelector('input').focus(); },
   oter(d) { const u = page.slice(2), n = D.listes[u]?.m?.[d.r]?.n; if (!D.listes[u]?.m?.[d.r]) return; put('listes', u, { m: { [d.r]: { supprime: true, supLe: new Date().toISOString(), supPar: window.CR_EXT?.nom?.() || '' } } }); render(1); toast(`${n || 'Ligne'} : mise dans la corbeille`, () => { put('listes', u, { m: { [d.r]: { supprime: false } } }); render(1); }); },
   confok(d) { const c = S.conf.splice(+d.i, 1)[0]; put(...c.path.split('/'), c.p); render(1); }, confno(d) { const c = S.conf.splice(+d.i, 1)[0]; noter(c.path); render(1); }
