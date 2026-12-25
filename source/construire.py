@@ -11,6 +11,8 @@ import re
 h=re.sub(r'<meta name="claude:search"[^>]*>\n?','',h)
 import hashlib
 IV=hashlib.sha256(img).hexdigest()[:8];assert h.count('src="logo.jpg"')==3;h=h.replace('src="logo.jpg"','src="logo.jpg?v='+IV+'"')
+import base64
+assert h.count('url(filigrane.jpg)')==3;h=h.replace('url(filigrane.jpg)','var(--fil)');f(':root{',':root{--fil:url(data:image/jpeg;base64,'+base64.b64encode(open(R+'site/filigrane.jpg','rb').read()).decode()+');')
 f('<link rel="preconnect" href="https://fonts.googleapis.com">','<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a1f4d"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes">'+''.join(f'<link rel="preconnect" href="https://{x}" crossorigin>' for x in('identitytoolkit.googleapis.com','firestore.googleapis.com','securetoken.googleapis.com'))+'<link rel="preconnect" href="https://fonts.googleapis.com">')
 f('<script src="exports.js"></script>',''.join(f'<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-{x}-compat.js"></script>\n' for x in('app','auth','firestore'))+'<script>'+c+'</script>\n<script>'+js('exports.js')+'</script>')
 f('<script src="app.js"></script>','<script>'+js('app.js')+'</script>')
