@@ -197,7 +197,8 @@
       const w = await h.createWritable(); await w.write(f); await w.close(); CR.close(); toast(`« ${h.name} » est enregistré.`);
     } catch (e) { if (e?.name === 'AbortError') return; garder(); CR.close(); toast('Ce dossier n’est pas accessible : le fichier est dans « Téléchargements ».'); }
   }
-  const downloads = { async save({ filename, data }) { fic = new File([data], filename, { type: MIME[filename.split('.').pop()] || 'application/octet-stream' }); let part = false; try { part = !!navigator.canShare?.({ files: [fic] }); } catch { /* pas de partage */ } if (part || choix()) setTimeout(() => CR.open('fichier', { n: filename, part }), 60); else garder(); return { status: 'saved' }; } };
+  /* tout fichier de l'application passe par ici : il s'affiche d'abord, puis on choisit de le télécharger ou de le partager */
+  const downloads = { async save({ filename, data }) { fic = new File([data], filename, { type: MIME[filename.split('.').pop()] || 'application/octet-stream' }); let part = false; try { part = !!navigator.canShare?.({ files: [fic] }); } catch { /* pas de partage */ } setTimeout(() => { CR.open('fichier', { n: filename, part }); Apercu.montre($('apv'), fic, (t, z) => { const i = $('api'); if (i) { i.textContent = t; $('apz').hidden = !z; } }); }, 60); return { status: 'saved' }; } };
   window.claude = { use: n => ready.then(() => n === 'db' ? db : n === 'downloads' ? downloads : null) };
 
   /* ---------- Utilisateurs ---------- */
@@ -245,6 +246,7 @@
     toast('Vérification…'); try { const q = await emporte(l); toast(''); CR.open('def', { t: tout ? 'Vider la corbeille ?' : `Supprimer définitivement ${l[0].n} ?`, n: l.length, q }); } catch { toast('Lecture impossible pour le moment. Rien n’a été supprimé.'); }
   }
   window.CR_EXT = {
+    quitte: () => Apercu.ferme(),
     etat, reprise, uid: () => me?.uid, nom: () => me?.nom || '', admin: () => resp(), ecrit: () => ['missionnaire', 'responsable'].includes(me?.role),
     /* base vide : le responsable y met ses données de départ */
     vide: () => resp() ? `<section class="card"><h2>L’application est vide</h2><p class="mut">Choisissez le fichier de données reçu avec le lien de l’application. Vos assemblées, effectifs et réunions y seront ajoutés.</p>${IMP('Choisir le fichier de données', 'pri gros')}</section>` : '',
@@ -259,7 +261,7 @@
     },
     fenetres: {
       def: ({ t, n, q }) => [E(t), `<p style="margin-bottom:10px"><b>Impossible de revenir en arrière.</b> ${n > 1 ? `Les ${n} éléments de la corbeille seront effacés.` : 'Cet élément sera effacé.'}</p>${q.nU ? `<p style="margin-bottom:10px">${q.nU} assemblée${q.nU > 1 ? 's' : ''} qui en dépend${q.nU > 1 ? 'ent' : ''} ser${q.nU > 1 ? 'ont effacées' : 'a effacée'} aussi.</p>` : ''}${q.mois.length ? `<p class="note"><b>Les totaux passés vont changer :</b> des effectifs sont enregistrés sur ${q.mois.length} mois (${CR.lm(q.mois[0]).toLowerCase()}${q.mois.length > 1 ? ` à ${CR.lm(q.mois.at(-1)).toLowerCase()}` : ''}). Ils seront effacés.</p>` : ''}${q.nT ? `<p class="note"><b>${q.nT} CR trimestriel${q.nT > 1 ? 's' : ''}</b> ser${q.nT > 1 ? 'ont effacés' : 'a effacé'} aussi.</p>` : ''}${q.nM ? `<p class="note"><b>${q.nM} personne${q.nM > 1 ? 's' : ''}</b> des listes de membres ser${q.nM > 1 ? 'ont effacées' : 'a effacée'} aussi.</p>` : ''}`, CR.btn('xdefok', 'Oui, supprimer définitivement', '', 'dan') + CR.btn('close', 'Annuler')],
-      fichier: d => ['Votre fichier est prêt', `<p style="overflow-wrap:anywhere"><b>${E(d.n)}</b></p><div class="env" style="margin-top:14px">${d.part ? CR.btn('xpart', 'Partager (WhatsApp, e-mail…)', '', 'pri') : ''}${CR.btn('xgard', 'Enregistrer sur cet appareil', '', d.part ? '' : 'pri')}</div><p class="mut" style="margin-top:10px">${choix() ? 'Vous choisirez le dossier où enregistrer le fichier.' : 'Le fichier ira dans « Téléchargements ». Pour choisir un autre endroit, utilisez « Partager » et prenez par exemple « Drive ».'}</p>`, ''],
+      fichier: d => [`<small>Aperçu</small>${E(d.n)}`, `<div class="apo"><span class="mut sm" id="api" role="status"></span><span class="apz" id="apz" hidden>${CR.btn('xzoom', '−', 'data-n="-1" aria-label="Réduire"')}${CR.btn('xzoom', '+', 'data-n="1" aria-label="Agrandir"')}</span>${d.part ? CR.btn('xpart', 'Partager', 'title="WhatsApp, e-mail, Drive…"', 'pri') : ''}${CR.btn('xgard', 'Télécharger', choix() ? 'title="Vous choisirez le dossier"' : 'title="Le fichier ira dans « Téléchargements »"', d.part ? '' : 'pri')}</div><div class="apv" id="apv" tabindex="0" role="region" aria-label="Aperçu du fichier"></div>`, ''],
       xnew: d => ['Ajouter une personne', `<div class="grp">${CR.fld('nom', 'Nom et prénoms', d.nom, 'wide')}${CR.fld('mail', 'Téléphone ou e-mail', d.mail, 'wide')}<label class="f w"><span>Ce que cette personne peut faire</span><select class="in" id="m-role" data-m="role">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>`, CR.btn('xadd', 'Créer l’accès', '', 'pri')],
       xmod: d => [E(d.nom), `<p class="mut">${E(lisible(d.mail))}</p><label class="f" style="margin-top:12px"><span>Ce que cette personne peut faire</span><select class="in" id="m-role" data-m="role" ${d.uid === me.uid ? 'disabled' : ''}>${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`, d.uid === me.uid ? '' : CR.btn('xsave', 'Enregistrer', '', 'pri') + CR.btn('xactif', d.actif === false ? 'Réactiver l’accès' : 'Désactiver l’accès', '', 'dan')]
     },
@@ -275,7 +277,7 @@
           for (const p of q.del) if (p.startsWith('seances/')) delete vieilles[p.slice(8)]; CR.close(); toast('Supprimé définitivement.');
         } catch (e) { b.disabled = false; toast(e?.code === 'permission-denied' ? 'Refusé : seul un responsable peut supprimer définitivement.' : 'La suppression n’est pas terminée. Vérifiez la connexion, puis recommencez.'); }
       },
-      xout: () => sortir(), xpart: () => navigator.share({ files: [fic], title: fic.name }).catch(() => {}), xgard: () => enregistrer(),
+      xout: () => sortir(), xpart: () => navigator.share({ files: [fic], title: fic.name }).catch(() => {}), xgard: () => enregistrer(), xzoom: d => Apercu.zoom(+d.n),
       xnew: () => CR.open('xnew', { nom: '', mail: '', role: 'missionnaire' }), xmod: d => CR.open('xmod', { ...membres.find(m => m.uid === d.u) }),
       async xadd(_, b) {
         const d = CR.modal(), mail = ident(d.mail), nom = (d.nom || '').trim(); if (!nom) return toast('Écrivez le nom.'); if (!mail) return toast('Écrivez un numéro de téléphone ou un e-mail valable.');

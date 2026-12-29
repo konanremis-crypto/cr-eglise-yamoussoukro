@@ -200,18 +200,116 @@ main:has(>.deux2) .vh,.deux2 .tile>*{position:relative;z-index:2}.deux2 .tile{is
 .splash .fgi{display:none}@media(max-width:760px),(orientation:portrait){.splash::after{display:none}.splash .fgi{display:block;opacity:.5;background:var(--fil) center/contain no-repeat;width:100%;height:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent)}}
 .dga{display:block;margin:-2px 0 10px;font-size:15px;color:var(--mut);overflow-wrap:anywhere}.dga b{color:var(--ink);font-weight:700}.dga a{display:inline-block;padding:4px 0;color:light-dark(#1a43b8,#b9ccff);font-weight:700;white-space:nowrap}
 .row.corb1{grid-template-columns:minmax(0,1fr) auto;align-items:center}.corb1 .acts{justify-content:flex-end}@media(max-width:760px){.row.corb1{grid-template-columns:minmax(0,1fr)}.corb1 .acts{justify-content:flex-start}}
+/* aperçu d'un fichier : presque tout l'écran ; sur téléphone, les boutons passent en bas, sous le pouce */
+.pn:has(.apv){width:min(1180px,100%);height:calc(100svh - 24px);max-height:none;overflow:hidden;padding:12px;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto auto;gap:10px 12px;align-items:center}.pn:has(.apv)>.ch{display:contents}.pn:has(.apv) h2{font-size:17px;line-height:1.25;overflow-wrap:anywhere;margin:0}.pn:has(.apv) h2 small{display:block;font-size:13px;font-weight:600;color:var(--mut)}.pn:has(.apv) .x{grid-area:1/3}.apo{grid-area:1/2;display:flex;align-items:center;gap:8px}.apo .btn{white-space:nowrap}.apz{display:flex;gap:4px}.apz[hidden]{display:none}.apz .btn{width:44px;padding:0;font-size:22px}.apv{grid-area:2/1/3/-1;align-self:stretch;overflow:auto;background:#c9ced8;border-radius:10px;overscroll-behavior:contain}
+@media(max-width:760px){.sheet:has(.apv){padding:0}.pn:has(.apv){height:100dvh;border-radius:0;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;padding:10px 10px max(10px,env(safe-area-inset-bottom))}.pn:has(.apv) .x{grid-area:1/2}.apo{grid-area:3/1/4/-1;flex-wrap:wrap}.apo>.btn{flex:1 1 auto}.apo #api{flex:1 1 100%;text-align:center}.apo #api:empty{display:none}}
 </style>
 <main id="app"><p class="mut">Chargement des comptes rendus…</p></main></div></div>
 <div class="scrim" data-a="menu"></div><div class="sheet" id="sheet" hidden><div class="pn" role="dialog" aria-modal="true" id="pn" tabindex="-1"></div></div><div class="tip" id="tip" hidden></div><div class="toast" id="toast" role="status"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>/* Aperçu d'un fichier avant de le télécharger ou de le partager. On relit toujours le vrai fichier : ce qui s'affiche est ce qui part.
+   Le contenu est dans un « shadow root » : les styles de l'application ne le touchent pas, et les siens ne sortent pas. */
+const Apercu = (() => {
+  const J = 'https://cdn.jsdelivr.net/npm/', P = J + 'pdfjs-dist@3.11.174/', ZM = [.5, 4];
+  const LIB = { pdf: [P + 'build/pdf.min.js'], docx: [J + 'jszip@3.10.1/dist/jszip.min.js', J + 'docx-preview@0.4.1/dist/docx-preview.min.js'], xlsx: [J + 'exceljs@4.4.0/dist/exceljs.min.js'] };
+  const dit = {}, E = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const charge = u => dit[u] ||= new Promise((ok, ko) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { delete dit[u]; s.remove(); ko(new Error('chargement')); }; document.head.append(s); });
+  /* le lecteur Word prend le même nom (window.docx) que l'outil qui écrit les fichiers Word : on le range à part et on rend le nom */
+  let mot; const lecteurMot = async () => { await charge(LIB.docx[0]); if (mot) return; const avant = window.docx; await charge(LIB.docx[1]); mot = window.docx; if (avant) window.docx = avant; else delete window.docx; };
+  const CSS = `:host{display:block}*{box-sizing:border-box}.k{width:max-content;min-width:100%;padding:10px;color:#111;font:15px/1.4 Calibri,Carlito,"Source Sans 3",system-ui,sans-serif}
+.pg{position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 1px 5px #0005}.pg canvas{display:block;width:100%;height:100%}
+.w{width:max-content;margin:0 auto}.w section.docx{background:#fff;margin:0 0 12px;box-shadow:0 1px 5px #0005}
+.f{background:#fff;padding:14px;width:max-content;margin:0 auto;box-shadow:0 1px 5px #0005}.f table{border-collapse:collapse;table-layout:fixed}.f td{position:relative;padding:2px 4px;overflow-wrap:break-word;white-space:pre-wrap}.f img{position:absolute;left:4px;top:3px}
+.o{position:sticky;left:0;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;width:var(--l)}.o button{min-height:40px;padding:0 14px;border:1px solid #8a93a6;border-radius:8px;background:#fff;color:#111;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer}.o button[aria-pressed=true]{background:#0a1f4d;border-color:#0a1f4d;color:#fff}
+.m{background:#fff;border-radius:10px;padding:18px;max-width:520px;margin:0 auto;width:var(--l)}.m p{margin:0 0 10px}.m table{width:100%;border-collapse:collapse}.m td{padding:7px 0;border-top:1px solid #ddd}.m td:last-child{text-align:right;font-weight:700}`;
+  let cours = null;
+  const ferme = () => { const c = cours; cours = null; c?.obs?.disconnect(); c?.ro?.disconnect(); c?.doc?.destroy?.(); };
+
+  /* ---------- PDF : une image par page, dessinée quand on s'en approche et libérée quand on s'en éloigne ---------- */
+  async function pdf(c, fic) {
+    const L = window.pdfjsLib; L.GlobalWorkerOptions.workerSrc = P + 'build/pdf.worker.min.js';
+    const doc = await L.getDocument({ data: new Uint8Array(await fic.arrayBuffer()), isEvalSupported: false, useSystemFonts: false, standardFontDataUrl: P + 'standard_fonts/' }).promise;
+    if (cours !== c) return doc.destroy(); c.doc = doc;
+    const pages = await Promise.all(Array.from({ length: doc.numPages }, (_, i) => doc.getPage(i + 1))); if (cours !== c) return;
+    const lm = Math.max(...pages.map(p => p.getViewport({ scale: 1 }).width));
+    const divs = pages.map((p, i) => { const d = document.createElement('div'); d.className = 'pg'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', `Page ${i + 1} sur ${pages.length}`); c.k.append(d); return d; });
+    const trace = async i => {
+      const d = divs[i], p = pages[i], v = p.getViewport({ scale: 1 }), l = Math.round(Math.min(2600, d.clientWidth * Math.min(3, Math.max(1.5, devicePixelRatio || 1)))); if (!d.vu || d.l === l || !l) return; d.l = l; d.t?.cancel();
+      const cv = document.createElement('canvas'), w = p.getViewport({ scale: l / v.width }); cv.width = w.width; cv.height = w.height;
+      try { d.t = p.render({ canvasContext: cv.getContext('2d'), viewport: w }); await d.t.promise; if (d.l === l && d.vu) d.replaceChildren(cv); } catch (e) { if (d.l === l) d.l = 0; if (e?.name !== 'RenderingCancelledException') console.warn(e); }
+    };
+    c.pose = () => { const base = Math.min(c.l, 900); divs.forEach((d, i) => { const v = pages[i].getViewport({ scale: 1 }), l = base * c.z * v.width / lm; d.style.width = l + 'px'; d.style.height = l * v.height / v.width + 'px'; trace(i); }); };
+    c.obs = new IntersectionObserver(es => es.forEach(e => { const d = e.target; d.vu = e.isIntersecting; if (d.vu) trace(divs.indexOf(d)); else { d.t?.cancel(); d.l = 0; d.replaceChildren(); } }), { root: c.hote, rootMargin: '120% 0px' });
+    c.pose(); divs.forEach(d => c.obs.observe(d));
+    return `${pages.length} page${pages.length > 1 ? 's' : ''}`;
+  }
+
+  /* contenu à taille fixe (Word, Excel) : réduit pour tenir en largeur, puis agrandi à la demande */
+  const ajuste = (c, el, min) => { el.style.zoom = 1; const l = el.offsetWidth; c.pose = () => { el.style.zoom = Math.max(min, Math.min(1, c.l / l)) * c.z; }; c.pose(); };
+
+  async function docx(c, fic) {
+    const w = document.createElement('div'), st = document.createElement('div'); w.className = 'w'; c.k.append(st, w);
+    await mot.renderAsync(fic, w, st, { inWrapper: false, ignoreLastRenderedPageBreak: true }); if (cours !== c) return;
+    ajuste(c, w, .3); return 'La coupure des pages peut changer un peu dans Word';
+  }
+
+  async function xlsx(c, fic) {
+    const wb = new window.ExcelJS.Workbook(); await wb.xlsx.load(await fic.arrayBuffer()); if (cours !== c) return;
+    const f = document.createElement('div'), o = document.createElement('div'); f.className = 'f'; o.className = 'o';
+    const coul = x => x?.argb ? '#' + x.argb.slice(-6) : '', txt = v => v == null ? '' : typeof v === 'number' ? String(v).replace('.', ',') : v.richText ? v.richText.map(r => r.font?.bold ? `<b>${E(r.text)}</b>` : E(r.text)).join('') : E(v.text ?? v.result ?? v);
+    const montre = ws => {
+      const n = ws.columnCount, saute = new Set(), eten = {}, ims = {};
+      for (const m of ws.model.merges || []) { const [a, b] = m.split(':').map(x => ws.getCell(x)); eten[a.address] = [b.row - a.row + 1, b.col - a.col + 1]; for (let r = a.row; r <= b.row; r++) for (let k = a.col; k <= b.col; k++) if (r !== a.row || k !== a.col) saute.add(r + ':' + k); }
+      for (const i of ws.getImages()) { const g = wb.getImage(+i.imageId), tl = i.range.tl, e = i.range.ext; const u8 = new Uint8Array(g.buffer); let s = ''; for (const x of u8) s += String.fromCharCode(x); ims[(tl.nativeRow + 1) + ':' + (tl.nativeCol + 1)] = `<img alt="" width="${Math.round(e?.width || 62)}" height="${Math.round(e?.height || 62)}" src="data:image/${g.extension};base64,${btoa(s)}">`; }
+      const larg = Array.from({ length: n }, (_, i) => Math.round((ws.getColumn(i + 1).width || 9) * 7 + 5)); let h = `<table style="width:${larg.reduce((a, b) => a + b, 0)}px"><colgroup>${larg.map(l => `<col style="width:${l}px">`).join('')}</colgroup>`;
+      for (let r = 1; r <= ws.rowCount; r++) {
+        const R = ws.getRow(r); h += `<tr style="height:${Math.round((R.height || 15) * 4 / 3)}px">`;
+        for (let k = 1; k <= n; k++) {
+          if (saute.has(r + ':' + k)) continue; const x = R.getCell(k), s = [], [rs, cs] = eten[x.address] || [1, 1], F = x.font || {}, A = x.alignment || {}, v = x.value;
+          s.push(`font-size:${Math.round((F.size || 11) * 4 / 3)}px`, `text-align:${A.horizontal || (typeof v === 'number' ? 'right' : 'left')}`, `vertical-align:${A.vertical || 'bottom'}`); if (F.bold) s.push('font-weight:700'); if (F.italic) s.push('font-style:italic');
+          if (x.fill?.type === 'pattern' && coul(x.fill.fgColor)) s.push('background:' + coul(x.fill.fgColor)); for (const a of ['top', 'left', 'bottom', 'right']) { const b = x.border?.[a]; if (b?.style) s.push(`border-${a}:${b.style === 'medium' ? 2 : 1}px solid ${coul(b.color) || '#111'}`); }
+          h += `<td${rs > 1 ? ` rowspan="${rs}"` : ''}${cs > 1 ? ` colspan="${cs}"` : ''} style="${s.join(';')}">${ims[r + ':' + k] || ''}${txt(v)}</td>`;
+        } h += '</tr>';
+      }
+      f.innerHTML = h + '</table>'; [...o.children].forEach(b => b.setAttribute('aria-pressed', b.ws === ws)); ajuste(c, f, .45);
+    };
+    if (wb.worksheets.length > 1) { for (const ws of wb.worksheets) { const b = document.createElement('button'); b.type = 'button'; b.textContent = ws.name; b.ws = ws; b.onclick = () => { montre(ws); c.hote.scrollTo(0, 0); }; o.append(b); } c.k.append(o); }
+    c.k.append(f); montre(wb.worksheets[0]); const n = wb.worksheets.length; return `${n} feuille${n > 1 ? 's' : ''}`;
+  }
+
+  /* copie de sauvegarde : ce qu'elle contient, en clair */
+  async function json(c, fic) {
+    const o = JSON.parse(await fic.text()), N = { unites: 'Zones, axes, départements, écoles et assemblées', rapports: 'Effectifs mensuels', seances: 'Réunions', trims: 'CR trimestriels', listes: 'Listes de membres' };
+    c.k.innerHTML = `<div class="m"><p><b>Copie de toutes les données de l’application</b></p><p>Ce fichier sert à « Reprendre un fichier ». Il contient :</p><table>${Object.entries(N).filter(([k]) => o[k]).map(([k, t]) => `<tr><td>${t}</td><td>${Object.keys(o[k]).length.toLocaleString('fr-FR')}</td></tr>`).join('')}</table></div>`; return '';
+  }
+  const LIRE = { pdf, docx, xlsx, json };
+
+  async function montre(hote, fic, info) {
+    ferme(); const ext = fic.name.split('.').pop().toLowerCase(), sh = hote.shadowRoot || hote.attachShadow({ mode: 'open' }), c = cours = { hote, z: 1 };
+    sh.innerHTML = `<style>${CSS}</style><div class="k"><div class="m"><p style="margin:0" role="status">Préparation de l’aperçu…</p></div></div>`; c.k = sh.querySelector('.k');
+    const mesure = () => { c.l = Math.max(200, hote.clientWidth - 20); c.k.style.setProperty('--l', c.l + 'px'); }; mesure();
+    try {
+      if (!LIRE[ext]) throw new Error('format'); if (ext === 'docx') await lecteurMot(); else for (const u of LIB[ext] || []) await charge(u); if (cours !== c) return;
+      const at = c.k.firstChild, t = await LIRE[ext](c, fic); if (cours !== c) return; if (ext !== 'json') at.remove(); info(t || '', !!c.pose);
+      c.ro = new ResizeObserver(() => { const l = c.l; mesure(); if (Math.abs(l - c.l) > 1) c.pose?.(); }); c.ro.observe(hote);
+    } catch (e) {
+      console.warn(e); if (cours !== c) return; c.pose = null; info('', false);
+      c.k.innerHTML = '<div class="m"><p><b>L’aperçu ne s’affiche pas.</b></p><p>Vérifiez la connexion. Le fichier est prêt : vous pouvez quand même le télécharger ou le partager.</p><div class="o" style="margin:0"><button type="button">Réessayer</button></div></div>'; c.k.querySelector('button').onclick = () => montre(hote, fic, info);
+    }
+  }
+  /* agrandir en gardant sous les yeux l'endroit qu'on lisait */
+  function zoom(n) { const c = cours; if (!c?.pose) return; const h = c.hote, y = (h.scrollTop + h.clientHeight / 2) / h.scrollHeight, x = (h.scrollLeft + h.clientWidth / 2) / h.scrollWidth; c.z = Math.min(ZM[1], Math.max(ZM[0], c.z * (n > 0 ? 1.25 : .8))); if (Math.abs(c.z - 1) < .02) c.z = 1; c.pose(); h.scrollTo(x * h.scrollWidth - h.clientWidth / 2, y * h.scrollHeight - h.clientHeight / 2); }
+  return { montre, zoom, ferme };
+})();
+</script>
 <script>/* CR Église de Yamoussoukro, version en ligne : connexion par mot de passe et données Firebase en temps réel.
    Ce script remplace la couche « window.claude » de la version Claude par Firebase (Auth + Firestore). */
 (function () {
   'use strict';
   const CFG = {"apiKey":"AIzaSyBgnLhTsBJD1b-cYgwvwCksAtxe8wF9qYk","authDomain":"cr-eglise-yamoussoukro.firebaseapp.com","projectId":"cr-eglise-yamoussoukro","storageBucket":"cr-eglise-yamoussoukro.firebasestorage.app","messagingSenderId":"670719934741","appId":"1:670719934741:web:89cb3c270737cfef86291c"};
-  const VERSION = '3127d994c005';
+  const VERSION = '2caeb6ee074f';
   const ADMIN = { mail: 'gbangbo.konan@hydragecinternational.com', nom: 'KONAN Gbangbo Rémis' };
   const SOURCE = window.CR_SOURCE || ''; /* ouvert depuis LWS : la dernière version est lue sur GitHub */
   /* le droit « Secrétaire » garde son nom interne « missionnaire », pour que les comptes et les règles de la base ne changent pas */
@@ -405,7 +503,8 @@ main:has(>.deux2) .vh,.deux2 .tile>*{position:relative;z-index:2}.deux2 .tile{is
       const w = await h.createWritable(); await w.write(f); await w.close(); CR.close(); toast(`« ${h.name} » est enregistré.`);
     } catch (e) { if (e?.name === 'AbortError') return; garder(); CR.close(); toast('Ce dossier n’est pas accessible : le fichier est dans « Téléchargements ».'); }
   }
-  const downloads = { async save({ filename, data }) { fic = new File([data], filename, { type: MIME[filename.split('.').pop()] || 'application/octet-stream' }); let part = false; try { part = !!navigator.canShare?.({ files: [fic] }); } catch { /* pas de partage */ } if (part || choix()) setTimeout(() => CR.open('fichier', { n: filename, part }), 60); else garder(); return { status: 'saved' }; } };
+  /* tout fichier de l'application passe par ici : il s'affiche d'abord, puis on choisit de le télécharger ou de le partager */
+  const downloads = { async save({ filename, data }) { fic = new File([data], filename, { type: MIME[filename.split('.').pop()] || 'application/octet-stream' }); let part = false; try { part = !!navigator.canShare?.({ files: [fic] }); } catch { /* pas de partage */ } setTimeout(() => { CR.open('fichier', { n: filename, part }); Apercu.montre($('apv'), fic, (t, z) => { const i = $('api'); if (i) { i.textContent = t; $('apz').hidden = !z; } }); }, 60); return { status: 'saved' }; } };
   window.claude = { use: n => ready.then(() => n === 'db' ? db : n === 'downloads' ? downloads : null) };
 
   /* ---------- Utilisateurs ---------- */
@@ -453,6 +552,7 @@ main:has(>.deux2) .vh,.deux2 .tile>*{position:relative;z-index:2}.deux2 .tile{is
     toast('Vérification…'); try { const q = await emporte(l); toast(''); CR.open('def', { t: tout ? 'Vider la corbeille ?' : `Supprimer définitivement ${l[0].n} ?`, n: l.length, q }); } catch { toast('Lecture impossible pour le moment. Rien n’a été supprimé.'); }
   }
   window.CR_EXT = {
+    quitte: () => Apercu.ferme(),
     etat, reprise, uid: () => me?.uid, nom: () => me?.nom || '', admin: () => resp(), ecrit: () => ['missionnaire', 'responsable'].includes(me?.role),
     /* base vide : le responsable y met ses données de départ */
     vide: () => resp() ? `<section class="card"><h2>L’application est vide</h2><p class="mut">Choisissez le fichier de données reçu avec le lien de l’application. Vos assemblées, effectifs et réunions y seront ajoutés.</p>${IMP('Choisir le fichier de données', 'pri gros')}</section>` : '',
@@ -467,7 +567,7 @@ main:has(>.deux2) .vh,.deux2 .tile>*{position:relative;z-index:2}.deux2 .tile{is
     },
     fenetres: {
       def: ({ t, n, q }) => [E(t), `<p style="margin-bottom:10px"><b>Impossible de revenir en arrière.</b> ${n > 1 ? `Les ${n} éléments de la corbeille seront effacés.` : 'Cet élément sera effacé.'}</p>${q.nU ? `<p style="margin-bottom:10px">${q.nU} assemblée${q.nU > 1 ? 's' : ''} qui en dépend${q.nU > 1 ? 'ent' : ''} ser${q.nU > 1 ? 'ont effacées' : 'a effacée'} aussi.</p>` : ''}${q.mois.length ? `<p class="note"><b>Les totaux passés vont changer :</b> des effectifs sont enregistrés sur ${q.mois.length} mois (${CR.lm(q.mois[0]).toLowerCase()}${q.mois.length > 1 ? ` à ${CR.lm(q.mois.at(-1)).toLowerCase()}` : ''}). Ils seront effacés.</p>` : ''}${q.nT ? `<p class="note"><b>${q.nT} CR trimestriel${q.nT > 1 ? 's' : ''}</b> ser${q.nT > 1 ? 'ont effacés' : 'a effacé'} aussi.</p>` : ''}${q.nM ? `<p class="note"><b>${q.nM} personne${q.nM > 1 ? 's' : ''}</b> des listes de membres ser${q.nM > 1 ? 'ont effacées' : 'a effacée'} aussi.</p>` : ''}`, CR.btn('xdefok', 'Oui, supprimer définitivement', '', 'dan') + CR.btn('close', 'Annuler')],
-      fichier: d => ['Votre fichier est prêt', `<p style="overflow-wrap:anywhere"><b>${E(d.n)}</b></p><div class="env" style="margin-top:14px">${d.part ? CR.btn('xpart', 'Partager (WhatsApp, e-mail…)', '', 'pri') : ''}${CR.btn('xgard', 'Enregistrer sur cet appareil', '', d.part ? '' : 'pri')}</div><p class="mut" style="margin-top:10px">${choix() ? 'Vous choisirez le dossier où enregistrer le fichier.' : 'Le fichier ira dans « Téléchargements ». Pour choisir un autre endroit, utilisez « Partager » et prenez par exemple « Drive ».'}</p>`, ''],
+      fichier: d => [`<small>Aperçu</small>${E(d.n)}`, `<div class="apo"><span class="mut sm" id="api" role="status"></span><span class="apz" id="apz" hidden>${CR.btn('xzoom', '−', 'data-n="-1" aria-label="Réduire"')}${CR.btn('xzoom', '+', 'data-n="1" aria-label="Agrandir"')}</span>${d.part ? CR.btn('xpart', 'Partager', 'title="WhatsApp, e-mail, Drive…"', 'pri') : ''}${CR.btn('xgard', 'Télécharger', choix() ? 'title="Vous choisirez le dossier"' : 'title="Le fichier ira dans « Téléchargements »"', d.part ? '' : 'pri')}</div><div class="apv" id="apv" tabindex="0" role="region" aria-label="Aperçu du fichier"></div>`, ''],
       xnew: d => ['Ajouter une personne', `<div class="grp">${CR.fld('nom', 'Nom et prénoms', d.nom, 'wide')}${CR.fld('mail', 'Téléphone ou e-mail', d.mail, 'wide')}<label class="f w"><span>Ce que cette personne peut faire</span><select class="in" id="m-role" data-m="role">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>`, CR.btn('xadd', 'Créer l’accès', '', 'pri')],
       xmod: d => [E(d.nom), `<p class="mut">${E(lisible(d.mail))}</p><label class="f" style="margin-top:12px"><span>Ce que cette personne peut faire</span><select class="in" id="m-role" data-m="role" ${d.uid === me.uid ? 'disabled' : ''}>${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`, d.uid === me.uid ? '' : CR.btn('xsave', 'Enregistrer', '', 'pri') + CR.btn('xactif', d.actif === false ? 'Réactiver l’accès' : 'Désactiver l’accès', '', 'dan')]
     },
@@ -483,7 +583,7 @@ main:has(>.deux2) .vh,.deux2 .tile>*{position:relative;z-index:2}.deux2 .tile{is
           for (const p of q.del) if (p.startsWith('seances/')) delete vieilles[p.slice(8)]; CR.close(); toast('Supprimé définitivement.');
         } catch (e) { b.disabled = false; toast(e?.code === 'permission-denied' ? 'Refusé : seul un responsable peut supprimer définitivement.' : 'La suppression n’est pas terminée. Vérifiez la connexion, puis recommencez.'); }
       },
-      xout: () => sortir(), xpart: () => navigator.share({ files: [fic], title: fic.name }).catch(() => {}), xgard: () => enregistrer(),
+      xout: () => sortir(), xpart: () => navigator.share({ files: [fic], title: fic.name }).catch(() => {}), xgard: () => enregistrer(), xzoom: d => Apercu.zoom(+d.n),
       xnew: () => CR.open('xnew', { nom: '', mail: '', role: 'missionnaire' }), xmod: d => CR.open('xmod', { ...membres.find(m => m.uid === d.u) }),
       async xadd(_, b) {
         const d = CR.modal(), mail = ident(d.mail), nom = (d.nom || '').trim(); if (!nom) return toast('Écrivez le nom.'); if (!mail) return toast('Écrivez un numéro de téléphone ou un e-mail valable.');
@@ -1557,7 +1657,7 @@ const garderB = (c, d) => { const o = lireB(); if (d) o[c] = d; else delete o[c]
 const cleB = d => `${d.e}-${d.p}-${d.id || 'neuf'}`;
 const aideS = v => { const t = totS(v), n = lire(String(v.presents ?? '')); return t == null ? 'Il se calcule tout seul quand vous écrivez le détail.' : n === t ? 'Calculé avec le détail ci-dessus.' : `Le détail donne ${aff(t)}.`; };
 function modal(d) {
-  S.modal = d; const b = $('sheet'); b.hidden = !d; if (!d) return; $('toast').textContent = '';
+  window.CR_EXT?.quitte?.(); S.modal = d; const b = $('sheet'); b.hidden = !d; if (!d) return; $('toast').textContent = '';
   const v = d.v || {}, tete = t => `<div class="ch"><h2>${t}</h2><button type="button" class="x" data-a="fermer" aria-label="Fermer">×</button></div>`, inp = (k, l, x = '', w = '') => `<label class="f ${w}"><span>${l}</span><input class="in" id="m-${k}" data-m="${k}" value="${E(v[k] ?? '')}" ${x}></label>`;
   const ass = d.k === 'ajout' ? deEnt(d.e) && !d.pls : d.u && deEnt(unite(d.u).esp), ia = ass ? infoE(d.e || unite(d.u).esp) : 0;
   const fDir = () => inp('dir', 'Nom du dirigeant', 'autocomplete="off"', 'w') + inp('contact', 'Contact du dirigeant (téléphone)', 'type="tel" autocomplete="off" placeholder="07 00 00 00 00"', 'w') + inp('tres', 'Nom du trésorier', 'autocomplete="off"') + inp('tresC', 'Contact du trésorier', 'type="tel" autocomplete="off"'), fSz = e => inp('sz', 'Sous-zone (facultatif)', 'list="lsz" autocomplete="off"') + `<datalist id="lsz">${[...new Set(liste(e).map(u => unite(u).sz).filter(Boolean))].map(z => `<option value="${E(z)}">`).join('')}</datalist>`;
@@ -1572,7 +1672,7 @@ function modal(d) {
   else if (d.k === 'ext') { const [t, corps, bas] = CR_EXT.fenetres[d.id](v); $('pn').innerHTML = tete(t) + corps + (bas ? `<div class="acts" style="margin-top:14px">${bas}</div>` : ''); }
   else if (d.k === 'plus') $('pn').innerHTML = tete('Plusieurs mois') + pageP(d);
   else if (d.k === 'envoi') $('pn').innerHTML = tete('Envoyer') + `<pre class="msg">${E(d.txt).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</pre><div class="acts"><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/${d.num || ''}?text=${E(encodeURIComponent(d.txt))}">Envoyer par WhatsApp</a>${btn('copier', 'Copier le message')}</div>`;
-  else $('pn').innerHTML = tete('Télécharger') + `<div class="fmt">${[['docx', 'Word'], ['pdf', 'PDF'], ['xlsx', 'Excel']].map(([f, t]) => btn('fmt', t, `data-f="${f}"`)).join('')}</div><p class="mut" id="mx" role="status" style="margin-top:12px"></p>`;
+  else $('pn').innerHTML = tete('Quel fichier voulez-vous ?') + `${window.CR_EXT ? '<p class="mut" style="margin-bottom:12px">Vous le verrez avant de le télécharger ou de le partager.</p>' : ''}<div class="fmt">${[['docx', 'Word'], ['pdf', 'PDF'], ['xlsx', 'Excel']].map(([f, t]) => btn('fmt', t, `data-f="${f}"`)).join('')}</div><p class="mut" id="mx" role="status" style="margin-top:12px"></p>`;
   setTimeout(() => $('pn').focus(), 0);
 }
 

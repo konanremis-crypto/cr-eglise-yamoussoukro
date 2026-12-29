@@ -834,7 +834,7 @@ const garderB = (c, d) => { const o = lireB(); if (d) o[c] = d; else delete o[c]
 const cleB = d => `${d.e}-${d.p}-${d.id || 'neuf'}`;
 const aideS = v => { const t = totS(v), n = lire(String(v.presents ?? '')); return t == null ? 'Il se calcule tout seul quand vous écrivez le détail.' : n === t ? 'Calculé avec le détail ci-dessus.' : `Le détail donne ${aff(t)}.`; };
 function modal(d) {
-  S.modal = d; const b = $('sheet'); b.hidden = !d; if (!d) return; $('toast').textContent = '';
+  window.CR_EXT?.quitte?.(); S.modal = d; const b = $('sheet'); b.hidden = !d; if (!d) return; $('toast').textContent = '';
   const v = d.v || {}, tete = t => `<div class="ch"><h2>${t}</h2><button type="button" class="x" data-a="fermer" aria-label="Fermer">×</button></div>`, inp = (k, l, x = '', w = '') => `<label class="f ${w}"><span>${l}</span><input class="in" id="m-${k}" data-m="${k}" value="${E(v[k] ?? '')}" ${x}></label>`;
   const ass = d.k === 'ajout' ? deEnt(d.e) && !d.pls : d.u && deEnt(unite(d.u).esp), ia = ass ? infoE(d.e || unite(d.u).esp) : 0;
   const fDir = () => inp('dir', 'Nom du dirigeant', 'autocomplete="off"', 'w') + inp('contact', 'Contact du dirigeant (téléphone)', 'type="tel" autocomplete="off" placeholder="07 00 00 00 00"', 'w') + inp('tres', 'Nom du trésorier', 'autocomplete="off"') + inp('tresC', 'Contact du trésorier', 'type="tel" autocomplete="off"'), fSz = e => inp('sz', 'Sous-zone (facultatif)', 'list="lsz" autocomplete="off"') + `<datalist id="lsz">${[...new Set(liste(e).map(u => unite(u).sz).filter(Boolean))].map(z => `<option value="${E(z)}">`).join('')}</datalist>`;
@@ -849,7 +849,7 @@ function modal(d) {
   else if (d.k === 'ext') { const [t, corps, bas] = CR_EXT.fenetres[d.id](v); $('pn').innerHTML = tete(t) + corps + (bas ? `<div class="acts" style="margin-top:14px">${bas}</div>` : ''); }
   else if (d.k === 'plus') $('pn').innerHTML = tete('Plusieurs mois') + pageP(d);
   else if (d.k === 'envoi') $('pn').innerHTML = tete('Envoyer') + `<pre class="msg">${E(d.txt).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</pre><div class="acts"><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/${d.num || ''}?text=${E(encodeURIComponent(d.txt))}">Envoyer par WhatsApp</a>${btn('copier', 'Copier le message')}</div>`;
-  else $('pn').innerHTML = tete('Télécharger') + `<div class="fmt">${[['docx', 'Word'], ['pdf', 'PDF'], ['xlsx', 'Excel']].map(([f, t]) => btn('fmt', t, `data-f="${f}"`)).join('')}</div><p class="mut" id="mx" role="status" style="margin-top:12px"></p>`;
+  else $('pn').innerHTML = tete('Quel fichier voulez-vous ?') + `${window.CR_EXT ? '<p class="mut" style="margin-bottom:12px">Vous le verrez avant de le télécharger ou de le partager.</p>' : ''}<div class="fmt">${[['docx', 'Word'], ['pdf', 'PDF'], ['xlsx', 'Excel']].map(([f, t]) => btn('fmt', t, `data-f="${f}"`)).join('')}</div><p class="mut" id="mx" role="status" style="margin-top:12px"></p>`;
   setTimeout(() => $('pn').focus(), 0);
 }
 
